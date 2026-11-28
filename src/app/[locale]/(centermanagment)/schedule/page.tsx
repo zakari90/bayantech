@@ -173,7 +173,7 @@ function SchedulePageContent() {
                 </DialogHeader>
                 <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
                   <iframe
-                    src="https://www.youtube-nocookie.com/embed/opQ7-86P9XM"
+                    src="https://www.youtube-nocookie.com/embed/ZtO22OwV7No"
                     title="Schedule & Attendance Tutorial"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen

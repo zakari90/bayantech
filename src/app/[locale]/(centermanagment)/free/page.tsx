@@ -150,7 +150,7 @@ export default function FreeVersionIntro() {
                       </DialogHeader>
                       <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
                         <iframe
-                          src="https://www.youtube-nocookie.com/embed/Ld5O8ezNMJg"
+                          src="https://www.youtube-nocookie.com/embed/_hgA75Qfnuw"
                           title="Free Center Management Tutorial"
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                           allowFullScreen
