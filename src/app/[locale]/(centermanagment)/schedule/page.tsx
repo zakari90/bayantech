@@ -4,6 +4,13 @@ import { CacheStatusDot } from "@/components/cache-status-indicator";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import PublicFooter from "@/components/PublicFooter";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { isDatabaseCreated } from "@/freelib/dexie/dbSchema";
 import { centerActions } from "@/freelib/dexie/freedexieaction";
@@ -16,7 +23,7 @@ import {
 import { useAutoBackup } from "@/hooks/useAutoBackup";
 import { useCacheStatusStore } from "@/stores/useCacheStatusStore";
 import { performCombinedScheduleBackup } from "@/utils/backupUtils";
-import { Home, Moon, Sun } from "lucide-react";
+import { Home, Moon, PlayCircle, Sun } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -137,6 +144,44 @@ function SchedulePageContent() {
           </TabsList>
 
           <div className="flex hover:cursor-pointer items-center gap-2">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 rounded-full border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 cursor-pointer"
+                >
+                  <PlayCircle className="h-4 w-4" />
+                  <span className="hidden sm:inline">
+                    {locale === "ar"
+                      ? "فيديو الشرح"
+                      : locale === "fr"
+                        ? "Tutoriel"
+                        : "Tutorial"}
+                  </span>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-3xl p-4 sm:p-6">
+                <DialogHeader>
+                  <DialogTitle>
+                    {locale === "ar"
+                      ? "شرح استخدام جدول الحصص والحضور"
+                      : locale === "fr"
+                        ? "Tutoriel d'utilisation"
+                        : "How to Use Schedule & Attendance"}
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+                  <iframe
+                    src="https://www.youtube-nocookie.com/embed/opQ7-86P9XM"
+                    title="Schedule & Attendance Tutorial"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="absolute inset-0 w-full h-full border-0"
+                  />
+                </div>
+              </DialogContent>
+            </Dialog>
             <Button
               variant="ghost"
               size="icon"

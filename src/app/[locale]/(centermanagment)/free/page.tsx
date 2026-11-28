@@ -10,6 +10,7 @@ import {
   ArrowRight,
   Database,
   History,
+  PlayCircle,
   Star,
   WifiOff,
 } from "lucide-react";
@@ -18,7 +19,14 @@ import LanguageSwitcher from "@/components/centermanagementcomponents/freeinUse/
 import { ModeToggle } from "@/components/centermanagementcomponents/freeinUse/ModeToggle";
 import PublicFooter from "@/components/PublicFooter";
 import { Button } from "@/components/ui/button";
-import { startWaapiAnimation } from "motion/react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import starAnimation from "../../../../../public/Star.json";
 
 export default function FreeVersionIntro() {
   const locale = useLocale();
@@ -70,7 +78,7 @@ export default function FreeVersionIntro() {
           </div>
           <div className="flex items-center gap-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
             <Lottie
-              animationData={startWaapiAnimation}
+              animationData={starAnimation}
               loop={true}
               autoplay={true}
               className="w-5 h-5"
@@ -113,6 +121,44 @@ export default function FreeVersionIntro() {
                       </div>
                     </Link>
                   </Button>
+
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="mt-3 w-full h-11 rounded-xl gap-2 border-indigo-200 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer font-semibold"
+                      >
+                        <PlayCircle size={18} />
+                        <span>
+                          {locale === "ar"
+                            ? "شاهد فيديو الشرح"
+                            : locale === "fr"
+                              ? "Voir le tutoriel vidéo"
+                              : "Watch Video Tutorial"}
+                        </span>
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-3xl p-4 sm:p-6">
+                      <DialogHeader>
+                        <DialogTitle>
+                          {locale === "ar"
+                            ? "شرح نظام إدارة المركز المجاني"
+                            : locale === "fr"
+                              ? "Tutoriel : Gestion de Centre Gratuite"
+                              : "Free Center Management Tutorial"}
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+                        <iframe
+                          src="https://www.youtube-nocookie.com/embed/Ld5O8ezNMJg"
+                          title="Free Center Management Tutorial"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          className="absolute inset-0 w-full h-full border-0"
+                        />
+                      </div>
+                    </DialogContent>
+                  </Dialog>
 
                   <div className="mt-6 flex items-center justify-center gap-2 p-3 rounded-xl bg-amber-500/5 border border-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-medium animate-pulse">
                     <Star size={14} className="fill-current" />
