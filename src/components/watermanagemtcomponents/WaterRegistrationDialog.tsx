@@ -34,6 +34,7 @@ import { updateSettings } from "@/waterdexiedb/repositories/settingsRepo";
 import { madToCentimes } from "@/waterdexiedb/billing";
 import { seedSampleVillageData } from "@/waterdexiedb/sampleData";
 import { setAuthenticatedSession } from "@/waterdexiedb/auth";
+import { trackTelemetry } from "@/lib/telemetry";
 
 interface WaterRegistrationDialogProps {
   open: boolean;
@@ -131,6 +132,7 @@ export function WaterRegistrationDialog({
 
       // Grant authenticated session for this browser session
       setAuthenticatedSession();
+      trackTelemetry("WATER_ASSOCIATION_REGISTERED");
 
       toast.success(
         isRtl
@@ -154,6 +156,7 @@ export function WaterRegistrationDialog({
       setIsSeeding(true);
       await seedSampleVillageData();
       setAuthenticatedSession();
+      trackTelemetry("WATER_DEMO_STARTED");
 
       toast.success(
         isRtl

@@ -1,5 +1,8 @@
 import db from "@/lib/db";
+import { TELEMETRY_EVENTS, type TelemetryEvent } from "@/lib/telemetry";
 import { NextResponse } from "next/server";
+
+const ALLOWED_EVENTS = new Set<string>(TELEMETRY_EVENTS);
 
 function extractCountry(request: Request): string | null {
   // 1. Vercel
@@ -30,7 +33,16 @@ function extractCountry(request: Request): string | null {
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const event = body?.event ?? "UNKNOWN";
+    const rawEvent = typeof body?.event === "string" ? body.event.trim() : "";
+
+    if (!ALLOWED_EVENTS.has(rawEvent)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid telemetry event" },
+        { status: 400 },
+      );
+    }
+
+    const event = rawEvent as TelemetryEvent;
     const country = extractCountry(request);
 
     const record = await db.freeVersionTelemetry.create({
@@ -47,23 +59,44 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
-    const total = await db.freeVersionTelemetry.count();
-    const adminRegistered = await db.freeVersionTelemetry.count({
-      where: { event: "ADMIN_REGISTERED" },
-    });
-    const scheduleFirstUse = await db.freeVersionTelemetry.count({
-      where: { event: "SCHEDULE_FIRST_USE" },
-    });
-    const recent = await db.freeVersionTelemetry.findMany({
-      take: 20,
-      orderBy: { createdAt: "desc" },
-    });
+    const [
+      total,
+      adminRegistered,
+      scheduleFirstUse,
+      waterRegistered,
+      waterDemoStarted,
+      waterManagerFirstUse,
+      recent,
+    ] = await Promise.all([
+      db.freeVersionTelemetry.count(),
+      db.freeVersionTelemetry.count({ where: { event: "ADMIN_REGISTERED" } }),
+      db.freeVersionTelemetry.count({ where: { event: "SCHEDULE_FIRST_USE" } }),
+      db.freeVersionTelemetry.count({
+        where: { event: "WATER_ASSOCIATION_REGISTERED" },
+      }),
+      db.freeVersionTelemetry.count({ where: { event: "WATER_DEMO_STARTED" } }),
+      db.freeVersionTelemetry.count({
+        where: { event: "WATER_MANAGER_FIRST_USE" },
+      }),
+      db.freeVersionTelemetry.findMany({
+        take: 20,
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
 
     return NextResponse.json({
       total,
+      byService: {
+        centerManagement: adminRegistered + scheduleFirstUse,
+        waterAssociation:
+          waterRegistered + waterDemoStarted + waterManagerFirstUse,
+      },
       byEvent: {
         ADMIN_REGISTERED: adminRegistered,
         SCHEDULE_FIRST_USE: scheduleFirstUse,
+        WATER_ASSOCIATION_REGISTERED: waterRegistered,
+        WATER_DEMO_STARTED: waterDemoStarted,
+        WATER_MANAGER_FIRST_USE: waterManagerFirstUse,
       },
       recent,
     });

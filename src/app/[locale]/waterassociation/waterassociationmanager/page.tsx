@@ -48,6 +48,7 @@ import {
   Payment,
 } from "@/waterdexiedb/types";
 import { toast } from "sonner";
+import { trackTelemetry } from "@/lib/telemetry";
 
 export default function WaterAssociationDashboard() {
   const locale = useLocale();
@@ -106,6 +107,7 @@ export default function WaterAssociationDashboard() {
 
   useEffect(() => {
     loadAllData();
+    trackTelemetry("WATER_MANAGER_FIRST_USE", "water_manager_telemetry_sent");
   }, [loadAllData]);
 
   // Financial Computations

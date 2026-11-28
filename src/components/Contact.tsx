@@ -1,29 +1,27 @@
 "use client";
 
 import emailjs from "@emailjs/browser";
+import { sanitizeEmail, sanitizeText } from "@/lib/sanitize";
 import { Facebook, Mail, MapPin, MessageSquare, Send, User } from "lucide-react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { z } from "zod";
 
-type ContactForm = z.infer<typeof contactSchema>;
-
-// Define base schema for type inference, but actual schema will be created in component
-const contactSchema = z.object({
-  name: z.string(),
-  email: z.string(),
-  message: z.string(),
-});
+type ContactForm = {
+  name: string;
+  email: string;
+  message: string;
+};
 
 export default function Contact() {
   const t = useTranslations("Contact");
 
   // Create schema with translated error messages
   const formSchema = z.object({
-    name: z.string().min(2, { message: t("err_name_min") }),
-    email: z.string().email({ message: t("err_email_invalid") }),
-    message: z.string().min(10, { message: t("err_message_min") }),
+    name: z.string().trim().min(2, { message: t("err_name_min") }).max(100),
+    email: z.string().trim().email({ message: t("err_email_invalid") }).max(254),
+    message: z.string().trim().min(10, { message: t("err_message_min") }).max(2000),
   });
 
   const [formData, setFormData] = useState<ContactForm>({
@@ -43,16 +41,19 @@ export default function Contact() {
     setApiError("");
 
     try {
-      formSchema.parse(formData);
+      const parsed = formSchema.parse(formData);
 
       // Send via EmailJS
       await emailjs.send(
         process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "",
         process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "",
         {
-          from_name: formData.name,
-          from_email: formData.email,
-          message: formData.message,
+          from_name: sanitizeText(parsed.name, { maxLength: 100 }),
+          from_email: sanitizeEmail(parsed.email),
+          message: sanitizeText(parsed.message, {
+            multiline: true,
+            maxLength: 2000,
+          }),
         },
         process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "",
       );

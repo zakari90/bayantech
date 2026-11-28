@@ -1,4 +1,5 @@
 import db from "@/lib/db";
+import { sanitizeEmail, sanitizePhone, sanitizeText } from "@/lib/sanitize";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { notifyAdminNewRegistration } from "@/lib/whatsapp";
@@ -6,14 +7,14 @@ import { notifyAdminNewRegistration } from "@/lib/whatsapp";
 // Validation schema for public registration
 const PublicRegistrationSchema = z.object({
   type: z.enum(["student", "teacher"]),
-  centerId: z.string().optional(),
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  phone: z.string().min(8, "Phone must be at least 8 characters"),
-  email: z.string().email().optional().or(z.literal("")),
-  grade: z.string().optional(),
-  parentName: z.string().optional(),
-  parentPhone: z.string().optional(),
-  selectedSubjects: z.array(z.string()).optional(),
+  centerId: z.string().trim().max(64).optional(),
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(120),
+  phone: z.string().trim().min(8, "Phone must be at least 8 characters").max(30),
+  email: z.string().trim().email().max(254).optional().or(z.literal("")),
+  grade: z.string().trim().max(60).optional(),
+  parentName: z.string().trim().max(120).optional(),
+  parentPhone: z.string().trim().max(30).optional(),
+  selectedSubjects: z.array(z.string().trim().max(64)).optional(),
 });
 
 // POST /api/public/register - Public registration for students/teachers
@@ -33,16 +34,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const {
-      type,
-      name,
-      phone,
-      email,
-      grade,
-      parentName,
-      parentPhone,
-      centerId,
-    } = result.data;
+    const { centerId, type } = result.data;
+    const name = sanitizeText(result.data.name, { maxLength: 120 });
+    const phone = sanitizePhone(result.data.phone);
+    const email = result.data.email ? sanitizeEmail(result.data.email) : "";
+    const grade = result.data.grade
+      ? sanitizeText(result.data.grade, { maxLength: 60 })
+      : undefined;
+    const parentName = result.data.parentName
+      ? sanitizeText(result.data.parentName, { maxLength: 120 })
+      : undefined;
+    const parentPhone = result.data.parentPhone
+      ? sanitizePhone(result.data.parentPhone)
+      : undefined;
 
     // Get the center to find a manager to assign
     const center = await db.center.findFirst({
