@@ -28,7 +28,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { WaterSettings } from "@/waterdexiedb/types";
 import { getSettings } from "@/waterdexiedb/repositories/settingsRepo";
+import { downloadWaterDatabaseBackup } from "@/waterdexiedb/repositories/backupRepo";
 import { logoutSession } from "@/waterdexiedb/auth";
+import { useAutoBackup } from "@/hooks/useAutoBackup";
+import { toast } from "sonner";
 import dynamic from "next/dynamic";
 
 const CacheStatusIndicator = dynamic(
@@ -68,6 +71,20 @@ export function WaterTopNav() {
     }
     load();
   }, [pathname]);
+
+  useAutoBackup(async () => {
+    const didDownload = await downloadWaterDatabaseBackup();
+    if (didDownload) {
+      setNeedsBackup(false);
+      toast.success(
+        locale === "ar"
+          ? "تم حفظ النسخة الاحتياطية الشهرية لجمعية الماء تلقائياً"
+          : locale === "fr"
+            ? "Sauvegarde mensuelle automatique effectuée"
+            : "Monthly Water Association auto-backup saved",
+      );
+    }
+  }, "water_autosave_last_run");
 
   const toggleLanguage = (newLocale: string) => {
     router.replace(pathname, { locale: newLocale });

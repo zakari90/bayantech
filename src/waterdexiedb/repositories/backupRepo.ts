@@ -1,7 +1,7 @@
 import { waterDb } from "../db";
 import { WaterSettings, Member, Reading, Payment, Expense } from "../types";
 import { centimesToMad } from "../billing";
-import { markBackupCompleted } from "./settingsRepo";
+import { markBackupCompleted, getSettings } from "./settingsRepo";
 import { getAllMembersSummaries } from "./membersRepo";
 
 export interface DatabaseBackupFile {
@@ -50,6 +50,27 @@ export async function exportDatabaseToJSON(): Promise<{ blob: Blob; filename: st
   await markBackupCompleted();
 
   return { blob, filename };
+}
+
+/**
+ * Download a JSON backup of the Water Association database if onboarding is completed.
+ * Returns true when a backup file was downloaded, false if skipped.
+ */
+export async function downloadWaterDatabaseBackup(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  const settings = await getSettings();
+  if (!settings.onboardingCompleted) return false;
+
+  const { blob, filename } = await exportDatabaseToJSON();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+  return true;
 }
 
 /**

@@ -1,13 +1,16 @@
 import { useEffect, useRef } from "react";
 
-const AUTOSAVE_KEY = "autosave_last_run";
+const DEFAULT_AUTOSAVE_KEY = "autosave_last_run";
 
 /**
  * Hook to handle automatic database backups on the 1st of each month at 12:00.
  * If the app is opened after the scheduled time and no backup was made for that period,
  * it triggers a "catch-up" backup.
  */
-export function useAutoBackup(onBackup: () => Promise<void>) {
+export function useAutoBackup(
+  onBackup: () => Promise<void>,
+  storageKey: string = DEFAULT_AUTOSAVE_KEY,
+) {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const onBackupRef = useRef(onBackup);
 
@@ -43,7 +46,7 @@ export function useAutoBackup(onBackup: () => Promise<void>) {
         console.log("[AutoBackup] Triggering scheduled monthly auto-save...");
         try {
           await onBackupRef.current();
-          localStorage.setItem(AUTOSAVE_KEY, String(Date.now()));
+          localStorage.setItem(storageKey, String(Date.now()));
           console.log("[AutoBackup] Monthly auto-save completed.");
         } catch (error) {
           console.error("[AutoBackup] Failed to perform auto-save:", error);
@@ -58,5 +61,5 @@ export function useAutoBackup(onBackup: () => Promise<void>) {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [storageKey]);
 }
