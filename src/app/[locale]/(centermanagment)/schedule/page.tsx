@@ -30,6 +30,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { trackTelemetry } from "@/lib/telemetry";
 import { AttendanceModule } from "./attendance/components/AttendanceModule";
 import FreeTimeTableManagement from "./attendance/components/FreeTimeTableManagement";
 import { WelcomeDialog } from "./attendance/components/WelcomeDialog";
@@ -96,8 +97,14 @@ function SchedulePageContent() {
   useEffect(() => {
     const currentTabFromUrl = searchParams.get("tab") || "schedule";
     setActiveTab(currentTabFromUrl);
-    if (currentTabFromUrl === "attendance") setHasVisitedAttendance(true);
-    if (currentTabFromUrl === "schedule") setHasVisitedSchedule(true);
+    if (currentTabFromUrl === "attendance") {
+      setHasVisitedAttendance(true);
+      trackTelemetry("ATTENDANCE_FIRST_USE", "attendance_telemetry_sent");
+    }
+    if (currentTabFromUrl === "schedule") {
+      setHasVisitedSchedule(true);
+      trackTelemetry("SCHEDULE_TAB_USED", "schedule_tab_telemetry_sent");
+    }
   }, [searchParams]);
 
   const handleScheduleChange = () => {
@@ -106,8 +113,14 @@ function SchedulePageContent() {
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);
-    if (value === "attendance") setHasVisitedAttendance(true);
-    if (value === "schedule") setHasVisitedSchedule(true);
+    if (value === "attendance") {
+      setHasVisitedAttendance(true);
+      trackTelemetry("ATTENDANCE_FIRST_USE", "attendance_telemetry_sent");
+    }
+    if (value === "schedule") {
+      setHasVisitedSchedule(true);
+      trackTelemetry("SCHEDULE_TAB_USED", "schedule_tab_telemetry_sent");
+    }
 
     const url = new URL(window.location.href);
     url.searchParams.set("tab", value);
@@ -144,7 +157,16 @@ function SchedulePageContent() {
           </TabsList>
 
           <div className="flex hover:cursor-pointer items-center gap-2">
-            <Dialog>
+            <Dialog
+              onOpenChange={(open) => {
+                if (open) {
+                  trackTelemetry(
+                    "SCHEDULE_TUTORIAL_OPENED",
+                    "schedule_tutorial_telemetry_sent",
+                  );
+                }
+              }}
+            >
               <DialogTrigger asChild>
                 <Button
                   variant="outline"
@@ -237,12 +259,7 @@ function SchedulePageContent() {
         onConfirm={() => {
           getScheduleDb().open();
           setShowWelcome(false);
-          // Track first-time schedule users — fire and forget
-          fetch("/api/telemetry", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ event: "SCHEDULE_FIRST_USE" }),
-          }).catch(() => {});
+          trackTelemetry("SCHEDULE_FIRST_USE", "schedule_first_use_sent");
         }}
         onCancel={() => {
           router.push(`/${locale}`);

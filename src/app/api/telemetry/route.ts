@@ -63,6 +63,9 @@ export async function GET() {
       total,
       adminRegistered,
       scheduleFirstUse,
+      scheduleTabUsed,
+      attendanceFirstUse,
+      scheduleTutorialOpened,
       waterRegistered,
       waterDemoStarted,
       waterManagerFirstUse,
@@ -71,6 +74,13 @@ export async function GET() {
       db.freeVersionTelemetry.count(),
       db.freeVersionTelemetry.count({ where: { event: "ADMIN_REGISTERED" } }),
       db.freeVersionTelemetry.count({ where: { event: "SCHEDULE_FIRST_USE" } }),
+      db.freeVersionTelemetry.count({ where: { event: "SCHEDULE_TAB_USED" } }),
+      db.freeVersionTelemetry.count({
+        where: { event: "ATTENDANCE_FIRST_USE" },
+      }),
+      db.freeVersionTelemetry.count({
+        where: { event: "SCHEDULE_TUTORIAL_OPENED" },
+      }),
       db.freeVersionTelemetry.count({
         where: { event: "WATER_ASSOCIATION_REGISTERED" },
       }),
@@ -87,13 +97,21 @@ export async function GET() {
     return NextResponse.json({
       total,
       byService: {
-        centerManagement: adminRegistered + scheduleFirstUse,
+        centerManagement: adminRegistered,
+        scheduleTools:
+          scheduleFirstUse +
+          scheduleTabUsed +
+          attendanceFirstUse +
+          scheduleTutorialOpened,
         waterAssociation:
           waterRegistered + waterDemoStarted + waterManagerFirstUse,
       },
       byEvent: {
         ADMIN_REGISTERED: adminRegistered,
         SCHEDULE_FIRST_USE: scheduleFirstUse,
+        SCHEDULE_TAB_USED: scheduleTabUsed,
+        ATTENDANCE_FIRST_USE: attendanceFirstUse,
+        SCHEDULE_TUTORIAL_OPENED: scheduleTutorialOpened,
         WATER_ASSOCIATION_REGISTERED: waterRegistered,
         WATER_DEMO_STARTED: waterDemoStarted,
         WATER_MANAGER_FIRST_USE: waterManagerFirstUse,
