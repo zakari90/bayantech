@@ -1,4 +1,5 @@
 import db from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { sanitizeEmail, sanitizePhone, sanitizeText } from "@/lib/sanitize";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -20,6 +21,21 @@ const PublicRegistrationSchema = z.object({
 // POST /api/public/register - Public registration for students/teachers
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const rate = checkRateLimit(`register:${ip}`, {
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const body = await req.json();
 
     // Validate input

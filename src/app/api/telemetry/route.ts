@@ -1,4 +1,5 @@
 import db from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { TELEMETRY_EVENTS, type TelemetryEvent } from "@/lib/telemetry";
 import { NextResponse } from "next/server";
 
@@ -32,6 +33,21 @@ function extractCountry(request: Request): string | null {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rate = checkRateLimit(`telemetry:${ip}`, {
+      limit: 30,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { success: false, error: "Too many requests" },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const body = await request.json().catch(() => ({}));
     const rawEvent = typeof body?.event === "string" ? body.event.trim() : "";
 
