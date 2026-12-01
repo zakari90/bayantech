@@ -153,7 +153,7 @@ function SchedulePageContent() {
             <TabsTrigger value="attendance" className="gap-2 cursor-pointer">
               {tAttendance("title") || "Attendance Register"}
             </TabsTrigger>
-            <CacheStatusDot href={`${base}/free/schedule`} />
+            <CacheStatusDot href={`${base}/schedule`} />
           </TabsList>
 
           <div className="flex hover:cursor-pointer items-center gap-2">

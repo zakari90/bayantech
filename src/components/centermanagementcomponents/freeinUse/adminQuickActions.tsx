@@ -19,19 +19,19 @@ export default function AdminQuickActions() {
     {
       title: t("myCenter.title"),
       icon: Building2,
-      href: "/free/admin/center",
+      href: "/admin/center",
       color: "text-blue-600 bg-blue-600",
     },
     /* {
       title: t("schedule.title"),
       icon: Calendar,
-      href: "/free/admin/schedule",
+      href: "/admin/schedule",
       color: "text-purple-600 bg-purple-600",
     }, */
     {
       title: t("allUsers.title"),
       icon: Users,
-      href: "/free/admin/users",
+      href: "/admin/users",
       color: "text-orange-600 bg-orange-600",
     },
   ];

@@ -27,18 +27,18 @@ function AuthLayoutInner({
 
     if (user?.role === Role.ADMIN) {
       if (
-        !pathname.startsWith(`/${locale}/free/admin`) &&
-        !pathname.startsWith(`/${locale}/free/schedule`)
+        !pathname.startsWith(`/${locale}/admin`) &&
+        !pathname.startsWith(`/${locale}/schedule`)
       ) {
-        router.push(`/${locale}/free/admin`);
+        router.push(`/${locale}/admin`);
       }
       return;
     }
   }, [user, isLoading, mounted, router, locale, pathname]);
 
-  // Only show blocking loading state for protected /free/admin routes.
-  // Public pages (/free intro, /free/login) render immediately without blanking the screen.
-  const isProtectedAdminRoute = pathname.includes("/free/admin");
+  // Only show blocking loading state for protected /admin routes.
+  // Public pages (/free intro, /login) render immediately without blanking the screen.
+  const isProtectedAdminRoute = pathname.includes("/admin");
 
   if ((!mounted || isLoading) && isProtectedAdminRoute) {
     return (

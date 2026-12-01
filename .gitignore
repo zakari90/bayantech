@@ -91,3 +91,8 @@ selling_strategy.md
 todo.md
 jobname.md
 jobnma2.md
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

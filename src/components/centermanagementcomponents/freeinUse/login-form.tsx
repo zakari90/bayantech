@@ -90,7 +90,7 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
     if (state?.success && state?.data?.user) {
       login(state.data.user);
       const base = `/${locale}`;
-      const destination = `${base}/free/admin`;
+      const destination = `${base}/admin`;
       window.location.href = destination;
     }
   }, [state, login, locale]);

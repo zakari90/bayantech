@@ -48,7 +48,7 @@ export default function FreeToolsSection() {
               </p>
 
               <Link
-                href="/free/schedule?tab=schedule"
+                href="/schedule?tab=schedule"
                 className="inline-flex items-center gap-2 text-indigo-400 font-bold hover:text-indigo-300 transition-colors cursor-pointer group/btn"
               >
                 {t("btnTryTool")}
@@ -73,7 +73,7 @@ export default function FreeToolsSection() {
                 {t("attendanceToolDesc")}
               </p>
               <Link
-                href="/free/schedule?tab=attendance"
+                href="/schedule?tab=attendance"
                 className="inline-flex items-center gap-2 text-emerald-400 font-bold hover:text-emerald-300 transition-colors cursor-pointer group/btn"
               >
                 {t("btnTryTool")}

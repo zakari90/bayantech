@@ -71,19 +71,19 @@ export default function AdminLayoutClient({
     if (!mounted || isLoading) return;
 
     if (!user) {
-      router.push(`/${locale}/free/login`);
+      router.push(`/${locale}/login`);
       return;
     }
 
     if (user.role !== "ADMIN") {
-      router.push(`/${locale}/free/admin`);
+      router.push(`/${locale}/admin`);
       return;
     }
   }, [user, isLoading, mounted, router, locale]);
 
   const handleLogout = useCallback(async () => {
     await logout();
-    router.push(`/${locale}/free/login`);
+    router.push(`/${locale}/login`);
   }, [logout, router, locale]);
 
   const handleAutoSave = async () => {
@@ -134,33 +134,33 @@ export default function AdminLayoutClient({
   const navItems = [
     {
       title: t("dashboard"),
-      url: `${base}/free/admin`,
+      url: `${base}/admin`,
       icon: "/dashboard.svg",
     },
     {
       title: t("center"),
-      url: `${base}/free/admin/center`,
+      url: `${base}/admin/center`,
       icon: "/school.svg",
     },
     {
       title: t("users"),
-      url: `${base}/free/admin/users`,
+      url: `${base}/admin/users`,
       icon: "/manager.svg",
     },
     {
       title: t("receipts"),
-      url: `${base}/free/admin/receipts`,
+      url: `${base}/admin/receipts`,
       icon: "/receipt.svg",
     },
     /* {
       title: t("schedule"),
-      url: `${base}/free/admin/schedule`,
+      url: `${base}/admin/schedule`,
       icon: "/calendar.svg",
     }, */
 
     {
       title: t("database"),
-      url: `${base}/free/admin/database`,
+      url: `${base}/admin/database`,
       icon: "/database.svg",
     },
   ];
@@ -214,33 +214,33 @@ export default function AdminLayoutClient({
           items={[
             {
               label: t("dashboard"),
-              href: `${base}/free/admin`,
+              href: `${base}/admin`,
               icon: <Home className="size-5" />,
             },
             {
               label: t("center"),
-              href: `${base}/free/admin/center`,
+              href: `${base}/admin/center`,
               icon: <LayoutGrid className="size-5" />,
             },
             {
               label: t("users"),
-              href: `${base}/free/admin/users`,
+              href: `${base}/admin/users`,
               icon: <Users className="size-5" />,
             },
             {
               label: t("receipts"),
-              href: `${base}/free/admin/receipts`,
+              href: `${base}/admin/receipts`,
               icon: <FileText className="size-5" />,
             },
             /* {
               label: t("schedule"),
-              href: `${base}/free/admin/schedule`,
+              href: `${base}/admin/schedule`,
               icon: <CalendarDays className="size-5" />,
             }, */
 
             {
               label: t("database"),
-              href: `${base}/free/admin/database`,
+              href: `${base}/admin/database`,
               icon: <Database className="size-5" />,
             },
           ]}

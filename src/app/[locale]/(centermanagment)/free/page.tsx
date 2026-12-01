@@ -110,7 +110,7 @@ export default function FreeVersionIntro() {
                     asChild
                     className="hover:cursor-pointer w-full h-14 text-lg font-bold rounded-2xl shadow-[0_8px_30px_rgb(79,70,229,0.2)] hover:shadow-[0_8px_30px_rgb(79,70,229,0.3)] hover:-translate-y-0.5 transition-all duration-300 bg-indigo-600 hover:bg-indigo-700 text-white group"
                   >
-                    <Link href="/free/login" prefetch={true}>
+                    <Link href="/login" prefetch={true}>
                       <span>{t("btn")}</span>
                       <div className="bg-white/20 p-1.5 rounded-full ml-3 group-hover:scale-110 transition-transform duration-300 rtl:mr-3 rtl:ml-0">
                         {isRtl ? (

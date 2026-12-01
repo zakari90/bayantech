@@ -27,17 +27,17 @@ export const BASE_PAGES = [
   "/pro/manager/schedule",
 
   // Public / Schedule pages
-  "/free/schedule",
+  "/schedule",
 
   // Free Mode pages
   "/free",
-  "/free/login",
-  "/free/admin",
-  "/free/admin/center",
-  "/free/admin/receipts",
-  "/free/admin/schedule",
-  "/free/admin/users",
-  "/free/admin/database",
+  "/login",
+  "/admin",
+  "/admin/center",
+  "/admin/receipts",
+  "/admin/schedule",
+  "/admin/users",
+  "/admin/database",
 
   // Water Association Manager pages
   "/waterassociation",
