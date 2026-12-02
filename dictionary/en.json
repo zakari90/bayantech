@@ -2565,5 +2565,9 @@
     "decline": "Decline",
     "privacy": "Privacy Policy",
     "legal": "Legal"
+  },
+  "storagePersist": {
+    "warning": "Your browser may delete this app's data when storage is low. Export a backup regularly, and install or bookmark the app to improve protection.",
+    "dismiss": "Dismiss warning"
   }
 }

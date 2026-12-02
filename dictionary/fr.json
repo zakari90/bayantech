@@ -2537,5 +2537,9 @@
     "decline": "Refuser",
     "privacy": "Confidentialité",
     "legal": "Mentions Légales"
+  },
+  "storagePersist": {
+    "warning": "Votre navigateur peut supprimer les données de cette application lorsque l'espace de stockage est faible. Exportez régulièrement une sauvegarde et installez ou ajoutez l'application aux favoris pour renforcer sa protection.",
+    "dismiss": "Masquer l'avertissement"
   }
 }

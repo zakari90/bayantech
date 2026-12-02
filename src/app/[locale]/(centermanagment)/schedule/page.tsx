@@ -31,6 +31,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { trackTelemetry } from "@/lib/telemetry";
+import PersistStorageGuard from "@/freelib/storage/PersistStorageGuard";
 import { AttendanceModule } from "./attendance/components/AttendanceModule";
 import FreeTimeTableManagement from "./attendance/components/FreeTimeTableManagement";
 import { WelcomeDialog } from "./attendance/components/WelcomeDialog";
@@ -140,6 +141,7 @@ function SchedulePageContent() {
 
   return (
     <div className="container mx-auto p-4 sm:p-6 space-y-6">
+      <PersistStorageGuard />
       <Tabs
         value={activeTab}
         onValueChange={handleTabChange}
