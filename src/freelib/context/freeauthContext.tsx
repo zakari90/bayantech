@@ -7,7 +7,9 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
-import { useTranslations } from "next-intl";
+import Cookies from "js-cookie";
+import { hasLocale, useTranslations } from "next-intl";
+import { routing } from "@/i18n/routing";
 import { isDatabaseCreated } from "@/freelib/dexie/dbSchema";
 import { userActions } from "@/freelib/dexie/freedexieaction";
 
@@ -47,10 +49,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.removeItem(LAST_USER_KEY);
     } catch {}
+    Cookies.remove("session", { path: "/" });
+
+    const docLang =
+      typeof document !== "undefined" ? document.documentElement.lang : "";
+    const targetLocale = hasLocale(routing.locales, docLang)
+      ? docLang
+      : routing.defaultLocale;
 
     // Logout should only clear the session, not the data
     // Data remains in IndexedDB for the local-only version
-    window.location.href = "/";
+    window.location.href = `/${targetLocale}/login`;
   }, []);
 
   const checkAuth = async () => {

@@ -126,40 +126,39 @@ export function DeleteAllDataButton() {
               <AlertTriangle className="h-5 w-5" />
               {t("deleteAllData")}
             </DialogTitle>
-            <DialogDescription className="pt-4 space-y-4">
-              <p>
-                {t("areYouSureDeleteAllData")} {t("downloadBackupWarning")}{" "}
-                {/* <strong>{t("deleteAllData")}</strong> */}
-                <br />
-                <span className="text-destructive font-semibold">
-                  {t("cannotBeUndone")}
-                </span>
-              </p>
-
-              {/* Password Confirmation */}
-              <div className="space-y-2 pt-2">
-                <Label
-                  htmlFor="delete-password"
-                  className="text-sm font-medium"
-                >
-                  {t("passwordConfirmation") ||
-                    "For security, please enter your admin password to confirm this action"}
-                </Label>
-                <Input
-                  id="delete-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={
-                    t("passwordPlaceholder") || "Enter your password"
-                  }
-                  disabled={isDeleting}
-                  className="w-full"
-                  autoFocus
-                />
-              </div>
+            <DialogDescription className="pt-2 space-y-2">
+              <span>
+                {t("areYouSureDeleteAllData")} {t("downloadBackupWarning")}
+              </span>
+              <br />
+              <span className="text-destructive font-semibold">
+                {t("cannotBeUndone")}
+              </span>
             </DialogDescription>
           </DialogHeader>
+
+          {/* Password Confirmation */}
+          <div className="space-y-2 pt-2">
+            <Label
+              htmlFor="delete-password"
+              className="text-sm font-medium"
+            >
+              {t("passwordConfirmation") ||
+                "For security, please enter your admin password to confirm this action"}
+            </Label>
+            <Input
+              id="delete-password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={
+                t("passwordPlaceholder") || "Enter your password"
+              }
+              disabled={isDeleting}
+              className="w-full"
+              autoFocus
+            />
+          </div>
           <DialogFooter className="gap-2">
             <Button
               onClick={() => setOpen(false)}

@@ -3,6 +3,7 @@
 import Lottie from "lottie-react";
 import starAnimation from "../../../../../../../public/Star.json";
 
+import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,12 +23,15 @@ import {
   Info,
   Star,
   RefreshCw,
+  Loader2,
 } from "lucide-react";
 
 interface WelcomeDialogProps {
   open: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  onLoadDemo?: () => void;
+  isSeedingDemo?: boolean;
   isRtl: boolean;
   t: any;
 }
@@ -36,6 +40,8 @@ export function WelcomeDialog({
   open,
   onConfirm,
   onCancel,
+  onLoadDemo,
+  isSeedingDemo = false,
   isRtl,
   t,
 }: WelcomeDialogProps) {
@@ -121,19 +127,39 @@ export function WelcomeDialog({
           </div>
         </div>
 
-        <AlertDialogFooter className="flex flex-col sm:flex-row gap-2">
-          <AlertDialogCancel
-            onClick={handleCancel}
-            className="w-full sm:w-auto h-11 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-bold rounded-md transition-all"
-          >
-            {t("welcome_cancel_btn")}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={handleConfirm}
-            className="w-full sm:flex-1 h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-md transition-all shadow-lg hover:shadow-indigo-500/25"
-          >
-            {t("welcome_confirm_btn")}
-          </AlertDialogAction>
+        <AlertDialogFooter className="flex flex-col gap-2 sm:flex-col">
+          <div className="flex flex-col sm:flex-row gap-2 w-full">
+            <AlertDialogCancel
+              onClick={handleCancel}
+              disabled={isSeedingDemo}
+              className="w-full sm:w-auto h-11 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-bold rounded-md transition-all"
+            >
+              {t("welcome_cancel_btn")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirm}
+              disabled={isSeedingDemo}
+              className="w-full sm:flex-1 h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-md transition-all shadow-lg hover:shadow-indigo-500/25"
+            >
+              {t("welcome_confirm_btn")}
+            </AlertDialogAction>
+          </div>
+          {onLoadDemo && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSeedingDemo}
+              onClick={onLoadDemo}
+              className="w-full h-10 rounded-md border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 font-semibold text-xs gap-2 cursor-pointer"
+            >
+              {isSeedingDemo ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Sparkles size={15} className="text-amber-500" />
+              )}
+              <span>{isSeedingDemo ? t("demoLoading") : t("demoBtn")}</span>
+            </Button>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

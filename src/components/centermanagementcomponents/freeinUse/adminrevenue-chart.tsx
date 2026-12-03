@@ -161,63 +161,84 @@ export default function AdminRevenueChart() {
             <Loader2 className="h-8 w-8 animate-spin" />
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height={350}>
-            <AreaChart data={data}>
-              <defs>
-                <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="5%"
-                    stopColor={chartColors.success}
-                    stopOpacity={0.8}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor={chartColors.success}
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-                <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="5%"
-                    stopColor={chartColors.destructive}
-                    stopOpacity={0.8}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor={chartColors.destructive}
-                    stopOpacity={0}
-                  />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="date" />
-              <YAxis />
-              <Tooltip
-                formatter={(value: number) => `MAD ${value.toFixed(2)}`}
-                contentStyle={{
-                  backgroundColor: "var(--popover)",
-                  borderRadius: "8px",
-                }}
-              />
-              <Legend />
-              <Area
-                type="monotone"
-                dataKey="income"
-                stroke={chartColors.success}
-                fillOpacity={1}
-                fill="url(#colorIncome)"
-                name={t("chart.income")}
-              />
-              <Area
-                type="monotone"
-                dataKey="expense"
-                stroke={chartColors.destructive}
-                fillOpacity={1}
-                fill="url(#colorExpense)"
-                name={t("chart.expense")}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+          <div dir="ltr" className="w-full">
+            <ResponsiveContainer width="100%" height={350}>
+              <AreaChart
+                data={data}
+                margin={{ top: 10, right: 16, left: 4, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
+                    <stop
+                      offset="5%"
+                      stopColor={chartColors.success}
+                      stopOpacity={0.8}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor={chartColors.success}
+                      stopOpacity={0}
+                    />
+                  </linearGradient>
+                  <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
+                    <stop
+                      offset="5%"
+                      stopColor={chartColors.destructive}
+                      stopOpacity={0.8}
+                    />
+                    <stop
+                      offset="95%"
+                      stopColor={chartColors.destructive}
+                      stopOpacity={0}
+                    />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="var(--border)"
+                />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                />
+                <YAxis
+                  width={48}
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                />
+                <Tooltip
+                  formatter={(value: number) => `MAD ${value.toFixed(2)}`}
+                  contentStyle={{
+                    backgroundColor: "var(--popover)",
+                    color: "var(--popover-foreground)",
+                    borderRadius: "8px",
+                    borderColor: "var(--border)",
+                  }}
+                />
+                <Legend />
+                <Area
+                  type="monotone"
+                  dataKey="income"
+                  stroke={chartColors.success}
+                  fillOpacity={1}
+                  fill="url(#colorIncome)"
+                  name={t("chart.income")}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="expense"
+                  stroke={chartColors.destructive}
+                  fillOpacity={1}
+                  fill="url(#colorExpense)"
+                  name={t("chart.expense")}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         )}
       </CardContent>
     </Card>

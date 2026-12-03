@@ -16,9 +16,18 @@ import {
   teacherActions,
   teacherSubjectActions,
 } from "@/freelib/dexie/freedexieaction";
-import { getChartColorArray } from "@/freelib/utils/themeColors";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Loader2, Users, BookOpen, DollarSign, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+
+const CONTRAST_CHART_COLORS = [
+  "#4f46e5", // Indigo
+  "#f59e0b", // Amber
+  "#10b981", // Emerald
+  "#f43f5e", // Rose
+  "#06b6d4", // Cyan
+  "#8b5cf6", // Violet
+];
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   Bar,
@@ -45,6 +54,9 @@ interface EnrollmentData {
 export default function EnrollmentChart() {
   const t = useTranslations("EnrollmentChart");
   const tGlobal = useTranslations("AllUsersTable");
+  const locale = useLocale();
+  const isRtl = locale === "ar";
+  const isMobile = useIsMobile();
   const { user } = useAuth();
   const [selectedSubject, setSelectedSubject] = useState<EnrollmentData | null>(
     null,
@@ -112,14 +124,17 @@ export default function EnrollmentChart() {
   }, [user]);
 
   const isLoading = data === undefined;
-  const colors = getChartColorArray();
+  const colors = CONTRAST_CHART_COLORS;
 
   // Custom Tooltip
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (!active || !payload?.length) return null;
     const item: EnrollmentData = payload[0]?.payload;
     return (
-      <div className="bg-popover border rounded-lg p-3 shadow-lg min-w-[180px]">
+      <div
+        dir={isRtl ? "rtl" : "ltr"}
+        className="bg-popover text-popover-foreground border rounded-lg p-3 shadow-lg min-w-[190px]"
+      >
         <p className="font-semibold text-sm mb-1">{item.subject}</p>
         {item.grade && (
           <p className="text-xs text-muted-foreground mb-2">{item.grade}</p>
@@ -176,82 +191,122 @@ export default function EnrollmentChart() {
         ) : (
           <>
             {/* Chart */}
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart
-                data={data}
-                onClick={(state: any) => {
-                  if (state?.activePayload?.[0]?.payload) {
-                    setSelectedSubject(state.activePayload[0].payload);
-                  }
-                }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="subject"
-                  angle={0}
-                  textAnchor="end"
-                  height={80}
-                  interval={0}
-                />
-                <YAxis />
-                <Tooltip content={<CustomTooltip />} />
-                <Bar
-                  dataKey="students"
-                  fill="var(--chart-1)"
-                  name={t("chart.students")}
-                  radius={[8, 8, 0, 0]}
-                  cursor="pointer"
+            <div dir="ltr" className="w-full">
+              <ResponsiveContainer width="100%" height={isMobile ? 220 : 300}>
+                <BarChart
+                  data={data}
+                  margin={{ top: 12, right: 12, left: 0, bottom: 4 }}
+                  onClick={(state: any) => {
+                    if (state?.activePayload?.[0]?.payload) {
+                      setSelectedSubject(state.activePayload[0].payload);
+                    }
+                  }}
                 >
-                  {data.map((_entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={colors[index % colors.length]}
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="var(--border)"
+                  />
+                  <XAxis
+                    dataKey="subject"
+                    interval={0}
+                    tickLine={false}
+                    axisLine={false}
+                    height={isMobile ? 10 : 44}
+                    tick={
+                      isMobile
+                        ? false
+                        : { fontSize: 12, fill: "var(--muted-foreground)" }
+                    }
+                    tickFormatter={(v: string) =>
+                      v.length > 13 ? `${v.slice(0, 12)}…` : v
+                    }
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    width={32}
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                  />
+                  {!isMobile && (
+                    <Tooltip
+                      content={<CustomTooltip />}
+                      cursor={{ fill: "var(--muted)", opacity: 0.35 }}
                     />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+                  )}
+                  <Bar
+                    dataKey="students"
+                    fill="var(--chart-1)"
+                    name={t("chart.students")}
+                    maxBarSize={56}
+                    radius={[8, 8, 0, 0]}
+                    cursor="pointer"
+                  >
+                    {data.map((_entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={colors[index % colors.length]}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
 
-            {/* Custom Legend: Subject → Teacher mapping */}
+            {/* Interactive Legend: Subject → Teacher mapping & Student Count */}
             <div className="border rounded-lg p-3">
               <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
                 {t("legend")}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {data.map((item, index) => (
-                  <button
-                    key={item.subject}
-                    onClick={() => setSelectedSubject(item)}
-                    className="flex items-start gap-2 text-left p-1.5 rounded-md hover:bg-muted/50 transition-colors cursor-pointer"
-                  >
-                    <span
-                      className="w-3 h-3 rounded-sm mt-0.5 shrink-0"
-                      style={{
-                        backgroundColor: colors[index % colors.length],
-                      }}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium truncate">
-                        {item.subject}
-                        {item.grade && (
-                          <span className="text-muted-foreground font-normal">
-                            {" "}
-                            · {item.grade}
-                          </span>
-                        )}
-                      </p>
-                      {item.teachers.length > 0 ? (
-                        <p className="text-[10px] text-muted-foreground truncate">
-                          {tGlobal("teacher")}: {item.teachers.join(", ")}
-                        </p>
-                      ) : (
-                        <p className="text-[10px] text-muted-foreground italic">
-                          {t("noTeacher")}
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                ))}
+                {data.map((item, index) => {
+                  const isSelected = selectedSubject?.subject === item.subject;
+                  return (
+                    <button
+                      key={item.subject}
+                      type="button"
+                      onClick={() => setSelectedSubject(item)}
+                      className={`flex items-center justify-between gap-2 text-start p-2 rounded-md border transition-colors cursor-pointer ${
+                        isSelected
+                          ? "bg-muted border-primary/40"
+                          : "border-transparent hover:bg-muted/50"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2 min-w-0">
+                        <span
+                          className="w-3 h-3 rounded-sm mt-1 shrink-0"
+                          style={{
+                            backgroundColor: colors[index % colors.length],
+                          }}
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium truncate">
+                            {item.subject}
+                            {item.grade && (
+                              <span className="text-muted-foreground font-normal">
+                                {" "}
+                                · {item.grade}
+                              </span>
+                            )}
+                          </p>
+                          {item.teachers.length > 0 ? (
+                            <p className="text-[10px] text-muted-foreground truncate">
+                              {tGlobal("teacher")}: {item.teachers.join(", ")}
+                            </p>
+                          ) : (
+                            <p className="text-[10px] text-muted-foreground italic">
+                              {t("noTeacher")}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <Badge variant="secondary" className="shrink-0 text-[11px]">
+                        {item.students}
+                      </Badge>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

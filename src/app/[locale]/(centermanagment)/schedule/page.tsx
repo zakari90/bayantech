@@ -3,6 +3,16 @@
 import { CacheStatusDot } from "@/components/cache-status-indicator";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import PublicFooter from "@/components/PublicFooter";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,10 +30,11 @@ import {
   isScheduleDatabaseCreated,
   timeTableActions,
 } from "@/freelib/dexie/scheduleDb";
+import { hasScheduleData, seedScheduleDemoData } from "@/freelib/seedDemoData";
 import { useAutoBackup } from "@/hooks/useAutoBackup";
 import { useCacheStatusStore } from "@/stores/useCacheStatusStore";
 import { performCombinedScheduleBackup } from "@/utils/backupUtils";
-import { Home, Moon, PlayCircle, Sun } from "lucide-react";
+import { Home, Loader2, Moon, PlayCircle, Sparkles, Sun } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -93,6 +104,38 @@ function SchedulePageContent() {
     tabParam === "schedule",
   );
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isSeedingDemo, setIsSeedingDemo] = useState(false);
+  const [showDemoConfirm, setShowDemoConfirm] = useState(false);
+
+  const runScheduleDemoSeed = async () => {
+    setIsSeedingDemo(true);
+    try {
+      await seedScheduleDemoData(locale);
+      setShowWelcome(false);
+      setShowDemoConfirm(false);
+      setRefreshKey((prev) => prev + 1);
+      toast.success(tAttendance("demoSuccess"));
+    } catch (error) {
+      console.error("Failed to seed schedule demo data:", error);
+      toast.error(tAttendance("demoError"));
+    } finally {
+      setIsSeedingDemo(false);
+    }
+  };
+
+  const handleDemoButtonClick = async () => {
+    try {
+      const exists = await hasScheduleData();
+      if (exists) {
+        setShowDemoConfirm(true);
+        return;
+      }
+      await runScheduleDemoSeed();
+    } catch (error) {
+      console.error("Failed to inspect schedule data:", error);
+      toast.error(tAttendance("demoError"));
+    }
+  };
 
   useEffect(() => {
     const currentTabFromUrl = searchParams.get("tab") || "schedule";
@@ -157,6 +200,23 @@ function SchedulePageContent() {
           </TabsList>
 
           <div className="flex hover:cursor-pointer items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isSeedingDemo}
+              onClick={handleDemoButtonClick}
+              className="gap-1.5 rounded-full border-amber-500/40 bg-amber-500/5 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer"
+            >
+              {isSeedingDemo ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="h-4 w-4 text-amber-500" />
+              )}
+              <span className="hidden sm:inline">
+                {isSeedingDemo ? tAttendance("demoLoading") : tAttendance("demoBtn")}
+              </span>
+            </Button>
+
             <Dialog
               onOpenChange={(open) => {
                 if (open) {
@@ -248,7 +308,7 @@ function SchedulePageContent() {
           forceMount
           className={cn("mt-0", activeTab !== "attendance" && "hidden")}
         >
-          {hasVisitedAttendance && <AttendanceModule />}
+          {hasVisitedAttendance && <AttendanceModule key={refreshKey} />}
         </TabsContent>
       </Tabs>
 
@@ -256,6 +316,8 @@ function SchedulePageContent() {
         open={showWelcome}
         isRtl={locale === "ar"}
         t={tAttendance}
+        onLoadDemo={runScheduleDemoSeed}
+        isSeedingDemo={isSeedingDemo}
         onConfirm={() => {
           getScheduleDb().open();
           setShowWelcome(false);
@@ -265,6 +327,31 @@ function SchedulePageContent() {
           router.push(`/${locale}`);
         }}
       />
+
+      <AlertDialog open={showDemoConfirm} onOpenChange={setShowDemoConfirm}>
+        <AlertDialogContent dir={locale === "ar" ? "rtl" : "ltr"}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {tAttendance("demoConfirmTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {tAttendance("demoConfirmDesc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSeedingDemo}>
+              {tAttendance("demoCancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isSeedingDemo}
+              onClick={runScheduleDemoSeed}
+              className="bg-amber-600 hover:bg-amber-700 text-white"
+            >
+              {tAttendance("demoConfirmAction")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <PublicFooter />
     </div>

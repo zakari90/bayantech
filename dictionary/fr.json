@@ -189,7 +189,11 @@
     "backToHome": "Retour à l'accueil",
     "successMessage": "Connexion réussie ! Redirection...",
     "noAdminExists": "Aucun compte administrateur n'existe. Veuillez d'abord enregistrer un compte administrateur.",
-    "registerAdminButton": "Enregistrer le compte administrateur"
+    "registerAdminButton": "Enregistrer le compte administrateur",
+    "demoBtn": "Essayer le centre démo (données d'exemple)",
+    "demoLoading": "Chargement des données démo...",
+    "demoSuccess": "Centre démo prêt ! Connecté en tant que demo@center.local",
+    "demoError": "Échec du chargement des données démo"
   },
   "loginManager": {
     "title": "Connexion Gestionnaire",
@@ -1870,12 +1874,24 @@
       "default": "Importer des données",
       "loading": "Importation..."
     },
+    "demoButton": {
+      "default": "Charger la démo",
+      "loading": "Chargement..."
+    },
+    "demoDialog": {
+      "title": "Charger les données de démonstration",
+      "description": "Cela remplacera toutes les données locales actuelles du centre par des exemples d'enseignants, d'élèves, de matières, de reçus et d'horaires.",
+      "confirm": "Remplacer et charger la démo",
+      "cancel": "Annuler"
+    },
     "toast": {
       "exportSuccess": "Données exportées avec succès",
       "exportError": "Échec de l'exportation des données",
       "importSuccess": "{count} tables importées avec succès",
       "importError": "Échec de l'importation des données : {error}",
-      "importInvalidFile": "Format de fichier invalide. Veuillez sélectionner un fichier JSON valide."
+      "importInvalidFile": "Format de fichier invalide. Veuillez sélectionner un fichier JSON valide.",
+      "demoSuccess": "Données de démonstration chargées avec succès !",
+      "demoError": "Échec du chargement des données de démonstration"
     },
     "importDialog": {
       "title": "Importer des données",
@@ -2160,7 +2176,15 @@
     "welcome_auto_backup": "Sauvegardes automatiques mensuelles : vos données sont automatiquement enregistrées sur votre appareil chaque mois.",
     "welcome_add_favorites": "Ajoutez ce lien à vos favoris pour un accès facile.",
     "welcome_confirm_btn": "Accepter",
-    "welcome_cancel_btn": "Refuser"
+    "welcome_cancel_btn": "Refuser",
+    "demoBtn": "Charger la démo",
+    "demoLoading": "Chargement...",
+    "demoSuccess": "Emploi du temps et présences de démonstration chargés !",
+    "demoError": "Échec du chargement des données de démonstration",
+    "demoConfirmTitle": "Remplacer les données actuelles ?",
+    "demoConfirmDesc": "Vous avez déjà des horaires ou des présences locaux. Le chargement de la démo les remplacera.",
+    "demoConfirmAction": "Charger la démo",
+    "demoCancel": "Annuler"
   },
   "Contact": {
     "description": "Vous avez des questions ou besoin d'une démonstration personnalisée ? Notre équipe est là pour vous aider à choisir le meilleur plan pour votre centre.",
@@ -2335,6 +2359,14 @@
     "feature3Title": "Sauvegarde Auto Mensuelle",
     "feature3Desc": "Sauvegardez automatiquement votre base de données sur votre appareil le 1er de chaque mois à 12h00.",
     "btn": "Aller à la connexion",
+    "demoBtn": "Essayer la démo (données d'exemple)",
+    "demoLoading": "Chargement...",
+    "demoSuccess": "Centre démo prêt ! Connecté avec demo@center.local (code : 1234)",
+    "demoError": "Échec du chargement des données démo",
+    "demoConfirmTitle": "Remplacer les données du centre existantes ?",
+    "demoConfirmDesc": "Des données locales de centre existent déjà sur cet appareil. Le chargement de la démo les écrasera.",
+    "demoConfirmAction": "Remplacer et ouvrir la démo",
+    "demoCancel": "Annuler",
     "bookmarkInfo": "Pour un accès facile, ajoutez cette page à vos favoris ou marque-pages."
   },
   "HowItWorks": {

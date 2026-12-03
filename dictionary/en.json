@@ -229,7 +229,11 @@
     "backToHome": "Back to Home",
     "successMessage": "Login successful! Redirecting...",
     "noAdminExists": "No admin account exists. Please register an admin account first.",
-    "registerAdminButton": "Register Admin Account"
+    "registerAdminButton": "Register Admin Account",
+    "demoBtn": "Try Demo Center (Sample Data)",
+    "demoLoading": "Loading demo data...",
+    "demoSuccess": "Demo center ready! Signed in as demo@center.local",
+    "demoError": "Failed to load demo center data"
   },
   "loginManager": {
     "title": "Manager Login",
@@ -369,7 +373,15 @@
     "welcome_auto_backup": "Monthly Auto-Backups: Your data is automatically saved to your device every month.",
     "welcome_add_favorites": "Add this link to favorites / bookmarks for easy access.",
     "welcome_confirm_btn": "Accept",
-    "welcome_cancel_btn": "Refuse"
+    "welcome_cancel_btn": "Refuse",
+    "demoBtn": "Load Demo Data",
+    "demoLoading": "Loading demo...",
+    "demoSuccess": "Demo schedule and attendance data loaded!",
+    "demoError": "Failed to load demo data",
+    "demoConfirmTitle": "Replace existing schedule data?",
+    "demoConfirmDesc": "You already have local schedule or attendance records. Loading demo data will replace them.",
+    "demoConfirmAction": "Load Demo Data",
+    "demoCancel": "Cancel"
   },
   "register": {
     "successMessage": "Account created successfully! Redirecting...",
@@ -1972,12 +1984,24 @@
       "default": "Import Data",
       "loading": "Importing..."
     },
+    "demoButton": {
+      "default": "Load Demo Data",
+      "loading": "Loading..."
+    },
+    "demoDialog": {
+      "title": "Load Demo Data",
+      "description": "This will replace all current local center data with sample teachers, students, subjects, receipts, and schedules.",
+      "confirm": "Replace & Load Demo",
+      "cancel": "Cancel"
+    },
     "toast": {
       "exportSuccess": "Data exported successfully",
       "exportError": "Failed to export data",
       "importSuccess": "Successfully imported {count} tables",
       "importError": "Failed to import data: {error}",
-      "importInvalidFile": "Invalid file format. Please select a valid JSON file."
+      "importInvalidFile": "Invalid file format. Please select a valid JSON file.",
+      "demoSuccess": "Demo center data loaded successfully!",
+      "demoError": "Failed to load demo data"
     },
     "importDialog": {
       "title": "Import Data",
@@ -2363,6 +2387,14 @@
     "feature3Title": "Monthly Auto Backup",
     "feature3Desc": "Automatically save your database to your device on the 1st of every month at 12:00.",
     "btn": "Go to Login",
+    "demoBtn": "Try Demo (Sample Data)",
+    "demoLoading": "Loading demo...",
+    "demoSuccess": "Demo center ready! Signed in as demo@center.local (PIN: 1234)",
+    "demoError": "Failed to load demo data",
+    "demoConfirmTitle": "Replace existing center data?",
+    "demoConfirmDesc": "Local center data already exists on this device. Loading demo data will overwrite it.",
+    "demoConfirmAction": "Replace & Open Demo",
+    "demoCancel": "Cancel",
     "bookmarkInfo": "For easy access, add this page to your favorites or bookmarks."
   },
   "HowItWorks": {

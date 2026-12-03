@@ -34,8 +34,11 @@ import {
   Building2,
   Download,
   Upload,
+  Sparkles,
 } from "lucide-react";
 import { getDb } from "@/freelib/dexie/dbSchema";
+import { useAuth } from "@/freelib/context/freeauthContext";
+import { seedCenterDemoData } from "@/freelib/seedDemoData";
 import type {
   User,
   Teacher,
@@ -81,6 +84,7 @@ export function AllTablesViewer() {
   const t = useTranslations("AllTablesViewer");
   const locale = useLocale();
   const direction = locale === "ar" ? "rtl" : "ltr";
+  const { login } = useAuth();
 
   // Table configurations for all entities
   const TABLE_CONFIGS = {
@@ -516,18 +520,19 @@ export function AllTablesViewer() {
   const [tableCounts, setTableCounts] = useState<Record<string, number>>({});
   const [isLoading, setIsLoading] = useState(false);
 
+  const refreshTableCounts = async () => {
+    const counts: Record<string, number> = {};
+    for (const [key, config] of Object.entries(TABLE_CONFIGS)) {
+      if (HIDDEN_TABLES.has(key)) continue;
+      const data = await config.fetchData();
+      counts[key] = data.length;
+    }
+    setTableCounts(counts);
+  };
+
   // Load counts for all tables
   useEffect(() => {
-    const loadCounts = async () => {
-      const counts: Record<string, number> = {};
-      for (const [key, config] of Object.entries(TABLE_CONFIGS)) {
-        if (HIDDEN_TABLES.has(key)) continue;
-        const data = await config.fetchData();
-        counts[key] = data.length;
-      }
-      setTableCounts(counts);
-    };
-    loadCounts();
+    refreshTableCounts();
   }, []);
 
   // Load data when table is selected
@@ -596,6 +601,24 @@ export function AllTablesViewer() {
   const [isImporting, setIsImporting] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [pendingImportFile, setPendingImportFile] = useState<File | null>(null);
+  const [isSeedingDemo, setIsSeedingDemo] = useState(false);
+  const [demoDialogOpen, setDemoDialogOpen] = useState(false);
+
+  const handleConfirmSeedDemo = async () => {
+    setDemoDialogOpen(false);
+    setIsSeedingDemo(true);
+    try {
+      const { admin } = await seedCenterDemoData(locale);
+      await login(admin);
+      await refreshTableCounts();
+      toast.success(t("toast.demoSuccess"));
+    } catch (error) {
+      console.error("Failed to seed demo data:", error);
+      toast.error(t("toast.demoError"));
+    } finally {
+      setIsSeedingDemo(false);
+    }
+  };
 
   const handleFileSelected = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -642,13 +665,7 @@ export function AllTablesViewer() {
         }
       }
 
-      // Reload table counts
-      const counts: Record<string, number> = {};
-      for (const [key, config] of Object.entries(TABLE_CONFIGS)) {
-        const data = await config.fetchData();
-        counts[key] = data.length;
-      }
-      setTableCounts(counts);
+      await refreshTableCounts();
 
       toast.success(t("toast.importSuccess", { count: importedCount }));
     } catch (error) {
@@ -682,7 +699,16 @@ export function AllTablesViewer() {
             )}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={() => setDemoDialogOpen(true)}
+            disabled={isSeedingDemo || isImporting || isLoading}
+            variant="outline"
+            className="gap-2 border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15"
+          >
+            <Sparkles className="h-4 w-4 text-amber-500" />
+            {isSeedingDemo ? t("demoButton.loading") : t("demoButton.default")}
+          </Button>
 
           <input
             ref={fileInputRef}
@@ -693,7 +719,7 @@ export function AllTablesViewer() {
           />
           <Button
             onClick={() => fileInputRef.current?.click()}
-            disabled={isImporting || isLoading}
+            disabled={isImporting || isLoading || isSeedingDemo}
             variant="outline"
             className="gap-2"
           >
@@ -704,7 +730,7 @@ export function AllTablesViewer() {
           </Button>
           <Button
             onClick={handleExportAll}
-            disabled={isLoading || isImporting}
+            disabled={isLoading || isImporting || isSeedingDemo}
             variant="outline"
             className="gap-2"
           >
@@ -713,6 +739,28 @@ export function AllTablesViewer() {
           </Button>
         </div>
       </div>
+
+      {/* Demo data confirmation dialog */}
+      <AlertDialog open={demoDialogOpen} onOpenChange={setDemoDialogOpen}>
+        <AlertDialogContent dir={direction}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("demoDialog.title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("demoDialog.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+            <AlertDialogCancel>{t("demoDialog.cancel")}</AlertDialogCancel>
+            <Button
+              variant="destructive"
+              onClick={handleConfirmSeedDemo}
+              disabled={isSeedingDemo}
+            >
+              {t("demoDialog.confirm")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Import mode dialog */}
       <AlertDialog

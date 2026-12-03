@@ -2,6 +2,7 @@
 
 import LanguageSwitcher from "@/components/centermanagementcomponents/freeinUse/LanguageSwitcher";
 import { AppSidebar } from "@/components/centermanagementcomponents/freeinUse/app-sidebar";
+import { AuthLoadingScreen } from "@/components/centermanagementcomponents/freeinUse/auth-loading-screen";
 import { CacheStatusIndicator } from "@/components/centermanagementcomponents/freeinUse/cache-status-indicator";
 import MobileBottomNav from "@/components/centermanagementcomponents/freeinUse/mobile-bottom-nav";
 import { Button } from "@/components/ui/button";
@@ -83,8 +84,7 @@ export default function AdminLayoutClient({
 
   const handleLogout = useCallback(async () => {
     await logout();
-    router.push(`/${locale}/login`);
-  }, [logout, router, locale]);
+  }, [logout]);
 
   const handleAutoSave = async () => {
     try {
@@ -101,25 +101,8 @@ export default function AdminLayoutClient({
   // Removed manual sync function
 
 
-  if (!mounted || isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user || user.role !== "ADMIN") {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-center">
-          <p className="mt-4 text-muted-foreground">...</p>
-        </div>
-      </div>
-    );
+  if (!mounted || isLoading || !user || user.role !== "ADMIN") {
+    return <AuthLoadingScreen />;
   }
 
   const userData = {

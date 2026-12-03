@@ -27,7 +27,7 @@ export default function AdminDashboardClient() {
         </section>
 
         {/* Charts Section */}
-        <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
+        <div className="grid gap-6 grid-cols-1">
           <EnrollmentChart />
         </div>
 

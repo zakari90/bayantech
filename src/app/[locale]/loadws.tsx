@@ -33,6 +33,18 @@ export default function LoadWS() {
     if ("serviceWorker" in navigator) {
       hasRegistered.current = true;
 
+      if (process.env.NODE_ENV !== "production") {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((registrations) => {
+            registrations.forEach((registration) => {
+              registration.unregister().catch(() => {});
+            });
+          })
+          .catch(() => {});
+        return;
+      }
+
       navigator.serviceWorker
         .register("/custom-sw.js", { updateViaCache: "none" })
         .then((registration) => {

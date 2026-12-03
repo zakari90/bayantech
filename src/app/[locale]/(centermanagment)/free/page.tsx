@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Lottie from "lottie-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { toast } from "sonner";
 
 import { Card } from "@/components/ui/card";
 import {
@@ -10,7 +12,9 @@ import {
   ArrowRight,
   Database,
   History,
+  Loader2,
   PlayCircle,
+  Sparkles,
   Star,
   WifiOff,
 } from "lucide-react";
@@ -18,6 +22,16 @@ import {
 import LanguageSwitcher from "@/components/centermanagementcomponents/freeinUse/LanguageSwitcher";
 import { ModeToggle } from "@/components/centermanagementcomponents/freeinUse/ModeToggle";
 import PublicFooter from "@/components/PublicFooter";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,12 +40,42 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { hasCenterData, seedCenterDemoData } from "@/freelib/seedDemoData";
 import starAnimation from "../../../../../public/Star.json";
 
 export default function FreeVersionIntro() {
   const locale = useLocale();
   const isRtl = locale === "ar";
   const t = useTranslations("freeIntro");
+  const [isSeedingDemo, setIsSeedingDemo] = useState(false);
+  const [showOverwriteConfirm, setShowOverwriteConfirm] = useState(false);
+
+  const runDemoSeed = async () => {
+    setIsSeedingDemo(true);
+    try {
+      await seedCenterDemoData(locale);
+      toast.success(t("demoSuccess"));
+      window.location.href = `/${locale}/admin`;
+    } catch (error) {
+      console.error("Failed to seed center demo data:", error);
+      toast.error(t("demoError"));
+      setIsSeedingDemo(false);
+    }
+  };
+
+  const handleTryDemo = async () => {
+    try {
+      const exists = await hasCenterData();
+      if (exists) {
+        setShowOverwriteConfirm(true);
+        return;
+      }
+      await runDemoSeed();
+    } catch (error) {
+      console.error("Failed to check existing center data:", error);
+      toast.error(t("demoError"));
+    }
+  };
 
   const features = [
     {
@@ -122,6 +166,21 @@ export default function FreeVersionIntro() {
                     </Link>
                   </Button>
 
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isSeedingDemo}
+                    onClick={handleTryDemo}
+                    className="mt-3 w-full h-11 rounded-xl gap-2 border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer font-semibold"
+                  >
+                    {isSeedingDemo ? (
+                      <Loader2 size={18} className="animate-spin" />
+                    ) : (
+                      <Sparkles size={18} className="text-amber-500" />
+                    )}
+                    <span>{isSeedingDemo ? t("demoLoading") : t("demoBtn")}</span>
+                  </Button>
+
                   <Dialog>
                     <DialogTrigger asChild>
                       <Button
@@ -197,6 +256,34 @@ export default function FreeVersionIntro() {
           </div>
         </Card>
       </div>
+      <AlertDialog
+        open={showOverwriteConfirm}
+        onOpenChange={setShowOverwriteConfirm}
+      >
+        <AlertDialogContent dir={isRtl ? "rtl" : "ltr"}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("demoConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("demoConfirmDesc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSeedingDemo}>
+              {t("demoCancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isSeedingDemo}
+              onClick={() => {
+                setShowOverwriteConfirm(false);
+                runDemoSeed();
+              }}
+              className="bg-amber-600 hover:bg-amber-700 text-white"
+            >
+              {t("demoConfirmAction")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <PublicFooter />
     </div>
   );
