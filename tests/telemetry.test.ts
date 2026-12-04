@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockCreate, mockCount, mockFindMany } = vi.hoisted(() => ({
+const { mockCreate, mockCount, mockFindMany, mockGetSession } = vi.hoisted(() => ({
   mockCreate: vi.fn(),
   mockCount: vi.fn(),
   mockFindMany: vi.fn(),
+  mockGetSession: vi.fn(),
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -16,6 +17,10 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
+vi.mock("@/lib/server-auth", () => ({
+  getSession: mockGetSession,
+}));
+
 import { trackTelemetry } from "@/lib/telemetry";
 import { GET, POST } from "@/app/api/telemetry/route";
 
@@ -25,11 +30,19 @@ describe("telemetry", () => {
     window.localStorage.clear();
   });
 
-  it("trackTelemetry sends once per onceKey and never throws offline", async () => {
+  it("trackTelemetry requires opt-in consent, sends once per onceKey, and never throws offline", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockRejectedValue(new Error("Offline"));
 
+    // Should NOT send when consent is unset or declined
+    trackTelemetry("WATER_MANAGER_FIRST_USE", "water_once_key");
+    window.localStorage.setItem("bayyane_tracking_consent", "declined");
+    trackTelemetry("WATER_MANAGER_FIRST_USE", "water_once_key");
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Sends once when consent is accepted
+    window.localStorage.setItem("bayyane_tracking_consent", "accepted");
     trackTelemetry("WATER_MANAGER_FIRST_USE", "water_once_key");
     trackTelemetry("WATER_MANAGER_FIRST_USE", "water_once_key");
 
@@ -71,7 +84,14 @@ describe("telemetry", () => {
     });
   });
 
-  it("GET /api/telemetry aggregates counts by service and event", async () => {
+  it("GET /api/telemetry rejects unauthenticated requests with 401", async () => {
+    mockGetSession.mockResolvedValue(null);
+    const res = await GET();
+    expect(res.status).toBe(401);
+  });
+
+  it("GET /api/telemetry aggregates counts by service and event for ADMIN", async () => {
+    mockGetSession.mockResolvedValue({ user: { id: "a1", role: "ADMIN" } });
     mockCount.mockResolvedValue(2);
     mockFindMany.mockResolvedValue([{ id: "1", event: "SCHEDULE_TAB_USED" }]);
 

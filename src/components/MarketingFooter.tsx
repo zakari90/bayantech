@@ -1,8 +1,8 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { openTrackingPreferences } from "@/components/TrackingConsent";
 import {
-  BookOpen,
   CalendarDays,
   ClipboardCheck,
   Droplets,
@@ -12,6 +12,7 @@ import {
   MapPin,
   Scale,
   ShieldCheck,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -20,6 +21,7 @@ export default function MarketingFooter() {
   const locale = useLocale();
   const isRtl = locale === "ar";
   const t = useTranslations("marketing");
+  const tConsent = useTranslations("consent");
 
   return (
     <footer
@@ -157,15 +159,6 @@ export default function MarketingFooter() {
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/waterassociation/how-it-works"
-                  className="inline-flex items-center gap-2 hover:text-cyan-300 transition-colors"
-                >
-                  <BookOpen className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span>{t("waterBtnGuide")}</span>
-                </Link>
-              </li>
-              <li>
                 <Link href="/#contact" className="hover:text-white transition-colors">
                   {t("navContact")}
                 </Link>
@@ -196,6 +189,16 @@ export default function MarketingFooter() {
                   <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>{t("privacyFooterLink")}</span>
                 </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openTrackingPreferences}
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors cursor-pointer"
+                >
+                  <SlidersHorizontal className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <span>{tConsent("managePreferences")}</span>
+                </button>
               </li>
             </ul>
           </div>

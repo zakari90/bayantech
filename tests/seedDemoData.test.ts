@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import Cookies from "js-cookie";
 import { decrypt } from "@/freelib/authentication";
+import { loginWithRole } from "@/freelib/actionsClient";
 import { getDb, Role } from "@/freelib/dexie/dbSchema";
 import { getScheduleDb } from "@/freelib/dexie/scheduleDb";
+import {
+  isHashedLocalPassword,
+  verifyLocalPassword,
+} from "@/freelib/utils/localPassword";
 import {
   DEMO_ADMIN_USER,
   hasCenterData,
@@ -133,5 +138,23 @@ describe("seedDemoData", () => {
     await seedScheduleDemoData("fr");
     const frSlot = await scheduleDb.timetables.get("demo_tt_mon");
     expect(frSlot?.name).toBe("Groupe Maths A");
+  });
+
+  it("hashes demo admin password and verifies loginWithRole", async () => {
+    await seedCenterDemoData("en");
+    const centerDb = getDb();
+    const storedAdmin = await centerDb.users.get(DEMO_ADMIN_USER.id);
+    expect(storedAdmin).toBeDefined();
+    expect(isHashedLocalPassword(storedAdmin!.password)).toBe(true);
+    expect(storedAdmin!.password).not.toBe(DEMO_ADMIN_USER.password);
+    expect(
+      await verifyLocalPassword(DEMO_ADMIN_USER.password, storedAdmin!.password),
+    ).toBe(true);
+
+    const formData = new FormData();
+    formData.append("email", DEMO_ADMIN_USER.email);
+    formData.append("password", DEMO_ADMIN_USER.password);
+    const loginResult = await loginWithRole(null, formData);
+    expect(loginResult.success).toBe(true);
   });
 });

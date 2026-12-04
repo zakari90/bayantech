@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { SignJWT, jwtVerify } from "jose";
 
-const secretKey = "secret";
+const secretKey = process.env.AUTH_SECRET || process.env.JWT_SECRET || "secret";
 const key = new TextEncoder().encode(secretKey);
 
 /**

@@ -265,13 +265,16 @@ function SchedulePageContent() {
               </DialogContent>
             </Dialog>
             <Button
-              variant="ghost"
-              size="icon"
+              variant="outline"
+              size="sm"
               onClick={() => router.push(`/${locale}`)}
-              className="rounded-full hover:bg-white dark:hover:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800"
+              className="gap-1.5 rounded-full hover:bg-white dark:hover:bg-slate-900 shadow-sm border-slate-200 dark:border-slate-800 cursor-pointer"
               title={tManager("home") || "Home"}
             >
-              <Home size={18} className="text-slate-600 dark:text-slate-400" />
+              <Home size={16} className="text-slate-600 dark:text-slate-400" />
+              <span className="hidden sm:inline text-xs font-semibold">
+                {tManager("home") || "Home"}
+              </span>
             </Button>
             <Button
               variant="ghost"

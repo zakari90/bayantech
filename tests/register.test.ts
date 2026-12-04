@@ -44,9 +44,21 @@ describe("POST /api/public/register", () => {
     vi.clearAllMocks();
   });
 
+  it("returns 400 when privacy consent is missing", async () => {
+    const res = await POST(
+      makeRequest({ type: "student", name: "Ali", phone: "0612345678" }),
+    );
+    expect(res.status).toBe(400);
+  });
+
   it("returns 400 for whitespace-only name", async () => {
     const res = await POST(
-      makeRequest({ type: "student", name: "   ", phone: "0612345678" }),
+      makeRequest({
+        type: "student",
+        name: "   ",
+        phone: "0612345678",
+        consentAccepted: true,
+      }),
     );
     expect(res.status).toBe(400);
   });
@@ -60,7 +72,12 @@ describe("POST /api/public/register", () => {
     });
 
     const res = await POST(
-      makeRequest({ type: "student", name: "Ali", phone: "0612345678" }),
+      makeRequest({
+        type: "student",
+        name: "Ali",
+        phone: "0612345678",
+        consentAccepted: true,
+      }),
     );
     expect(res.status).toBe(403);
   });
@@ -80,6 +97,7 @@ describe("POST /api/public/register", () => {
         name: "Ali",
         phone: "0612345678",
         email: "Ali@Test.com",
+        consentAccepted: true,
       }),
     );
     expect(res.status).toBe(409);
@@ -111,6 +129,7 @@ describe("POST /api/public/register", () => {
         grade: "<i>1BAC</i>",
         parentName: "Ahmed<script>",
         parentPhone: "0699999999!",
+        consentAccepted: true,
       }),
     );
 

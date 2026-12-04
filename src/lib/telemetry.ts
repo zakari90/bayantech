@@ -13,11 +13,20 @@ export type TelemetryEvent = (typeof TELEMETRY_EVENTS)[number];
 
 /**
  * Fire-and-forget client telemetry helper.
+ * Requires explicit opt-in consent (`bayyane_tracking_consent === "accepted"`).
  * Never throws or blocks UI when offline.
  * When `onceKey` is provided, only dispatches once per browser via localStorage.
  */
 export function trackTelemetry(event: TelemetryEvent, onceKey?: string): void {
   if (typeof window === "undefined") return;
+
+  try {
+    if (window.localStorage.getItem("bayyane_tracking_consent") !== "accepted") {
+      return;
+    }
+  } catch {
+    return;
+  }
 
   if (onceKey) {
     try {

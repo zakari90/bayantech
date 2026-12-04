@@ -1,5 +1,6 @@
 import Cookies from "js-cookie";
 import { encrypt } from "@/freelib/authentication";
+import { hashLocalPassword } from "@/freelib/utils/localPassword";
 import {
   Center,
   getDb,
@@ -377,12 +378,13 @@ export async function seedCenterDemoData(locale?: string): Promise<{
 
   const adminId = DEMO_ADMIN_USER.id;
   const centerId = "demo_center_1";
+  const hashedDemoPassword = await hashLocalPassword(DEMO_ADMIN_USER.password);
 
   const admin: User = {
     id: adminId,
     name: copy.adminName,
     email: DEMO_ADMIN_USER.email,
-    password: DEMO_ADMIN_USER.password,
+    password: hashedDemoPassword,
     role: Role.ADMIN,
     notifyNewUser: true,
     notifyPayments: true,

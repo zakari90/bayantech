@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Database,
   History,
+  Home,
   Loader2,
   PlayCircle,
   Sparkles,
@@ -47,6 +48,7 @@ export default function FreeVersionIntro() {
   const locale = useLocale();
   const isRtl = locale === "ar";
   const t = useTranslations("freeIntro");
+  const tMarketing = useTranslations("marketing");
   const [isSeedingDemo, setIsSeedingDemo] = useState(false);
   const [showOverwriteConfirm, setShowOverwriteConfirm] = useState(false);
 
@@ -101,7 +103,7 @@ export default function FreeVersionIntro() {
 
   return (
     <div
-      className="flex min-h-svh w-full flex-col items-center justify-center bg-linear-to-br from-indigo-50/50 via-white to-blue-50/50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 sm:p-8"
+      className="flex min-h-svh w-full flex-col bg-linear-to-br from-indigo-50/50 via-white to-blue-50/50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
       dir={isRtl ? "rtl" : "ltr"}
     >
       {/* Decorative Background Elements */}
@@ -113,10 +115,22 @@ export default function FreeVersionIntro() {
         ></div>
       </div>
 
-      <div className="w-full max-w-4xl relative z-10 animate-fade-in-up">
+      <div className="flex-1 w-full flex items-center justify-center p-4 sm:p-8 pb-12 sm:pb-16 relative z-10">
+        <div className="w-full max-w-4xl animate-fade-in-up">
         {/* Header Controls */}
         <div className="flex justify-between items-center w-full mb-6 px-2">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="gap-1.5 rounded-full bg-white/80 dark:bg-slate-900/80 border-border/60"
+            >
+              <Link href="/">
+                <Home className="w-4 h-4" />
+                <span className="hidden sm:inline">{tMarketing("navHome")}</span>
+              </Link>
+            </Button>
             <ModeToggle />
             <LanguageSwitcher />
           </div>
@@ -132,7 +146,7 @@ export default function FreeVersionIntro() {
         </div>
 
         {/* Main Card */}
-        <Card className="border-border/40 shadow-2xl backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 overflow-hidden ring-1 ring-white/20 dark:ring-white/10">
+        <Card className="py-0 gap-0 border-border/40 shadow-2xl backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 overflow-hidden ring-1 ring-white/20 dark:ring-white/10">
           <div className="h-2 w-full bg-linear-to-r from-indigo-500 via-blue-500 to-indigo-500"></div>
 
           <div className="grid lg:grid-cols-2 gap-0">
@@ -166,61 +180,65 @@ export default function FreeVersionIntro() {
                     </Link>
                   </Button>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={isSeedingDemo}
-                    onClick={handleTryDemo}
-                    className="mt-3 w-full h-11 rounded-xl gap-2 border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer font-semibold"
-                  >
-                    {isSeedingDemo ? (
-                      <Loader2 size={18} className="animate-spin" />
-                    ) : (
-                      <Sparkles size={18} className="text-amber-500" />
-                    )}
-                    <span>{isSeedingDemo ? t("demoLoading") : t("demoBtn")}</span>
-                  </Button>
+                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={isSeedingDemo}
+                      onClick={handleTryDemo}
+                      className="w-full h-11 rounded-xl gap-2 border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer font-semibold text-xs sm:text-sm"
+                    >
+                      {isSeedingDemo ? (
+                        <Loader2 size={16} className="animate-spin shrink-0" />
+                      ) : (
+                        <Sparkles size={16} className="text-amber-500 shrink-0" />
+                      )}
+                      <span className="truncate">
+                        {isSeedingDemo ? t("demoLoading") : t("demoBtn")}
+                      </span>
+                    </Button>
 
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="mt-3 w-full h-11 rounded-xl gap-2 border-indigo-200 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer font-semibold"
-                      >
-                        <PlayCircle size={18} />
-                        <span>
-                          {locale === "ar"
-                            ? "شاهد فيديو الشرح"
-                            : locale === "fr"
-                              ? "Voir le tutoriel vidéo"
-                              : "Watch Video Tutorial"}
-                        </span>
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-3xl p-4 sm:p-6">
-                      <DialogHeader>
-                        <DialogTitle>
-                          {locale === "ar"
-                            ? "شرح نظام إدارة المركز المجاني"
-                            : locale === "fr"
-                              ? "Tutoriel : Gestion de Centre Gratuite"
-                              : "Free Center Management Tutorial"}
-                        </DialogTitle>
-                      </DialogHeader>
-                      <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
-                        <iframe
-                          src="https://www.youtube-nocookie.com/embed/_hgA75Qfnuw"
-                          title="Free Center Management Tutorial"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                          className="absolute inset-0 w-full h-full border-0"
-                        />
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="w-full h-11 rounded-xl gap-2 border-indigo-200 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer font-semibold text-xs sm:text-sm"
+                        >
+                          <PlayCircle size={16} className="shrink-0" />
+                          <span className="truncate">
+                            {locale === "ar"
+                              ? "شاهد فيديو الشرح"
+                              : locale === "fr"
+                                ? "Voir le tutoriel vidéo"
+                                : "Watch Video Tutorial"}
+                          </span>
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-3xl p-4 sm:p-6">
+                        <DialogHeader>
+                          <DialogTitle>
+                            {locale === "ar"
+                              ? "شرح نظام إدارة المركز المجاني"
+                              : locale === "fr"
+                                ? "Tutoriel : Gestion de Centre Gratuite"
+                                : "Free Center Management Tutorial"}
+                          </DialogTitle>
+                        </DialogHeader>
+                        <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+                          <iframe
+                            src="https://www.youtube-nocookie.com/embed/_hgA75Qfnuw"
+                            title="Free Center Management Tutorial"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            className="absolute inset-0 w-full h-full border-0"
+                          />
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
 
-                  <div className="mt-6 flex items-center justify-center gap-2 p-3 rounded-xl bg-amber-500/5 border border-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-medium animate-pulse">
-                    <Star size={14} className="fill-current" />
+                  <div className="mt-5 flex items-center justify-center gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-medium">
+                    <Star size={14} className="fill-current shrink-0" />
                     <span>{t("bookmarkInfo")}</span>
                   </div>
                 </div>
@@ -233,11 +251,11 @@ export default function FreeVersionIntro() {
                 {features.map((feature, index) => (
                   <div
                     key={index}
-                    className="flex gap-4 p-5 rounded-2xl border border-border/40 bg-white/50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-800 transition-all duration-300 hover:shadow-lg hover:shadow-indigo-500/5 group"
+                    className="flex items-start gap-4 p-5 rounded-2xl border border-border/40 bg-white/50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-800 transition-all duration-300 hover:shadow-lg hover:shadow-indigo-500/5 group"
                     style={{ animationDelay: `${index * 100}ms` }}
                   >
                     <div
-                      className={`shrink-0 p-3 xl:rounded-xl xl:border xl:${feature.color} group-hover:scale-110 transition-transform duration-300`}
+                      className={`shrink-0 self-start p-3 rounded-xl border ${feature.color} group-hover:scale-110 transition-transform duration-300`}
                     >
                       {feature.icon}
                     </div>
@@ -255,6 +273,7 @@ export default function FreeVersionIntro() {
             </div>
           </div>
         </Card>
+        </div>
       </div>
       <AlertDialog
         open={showOverwriteConfirm}
@@ -284,7 +303,9 @@ export default function FreeVersionIntro() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <PublicFooter />
+      <div className="relative z-10 w-full">
+        <PublicFooter />
+      </div>
     </div>
   );
 }

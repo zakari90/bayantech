@@ -2066,7 +2066,9 @@
     "success": "Inscription soumise avec succès !",
     "successDescription": "Nous vous contacterons bientôt pour les prochaines étapes.",
     "centerOverview": "Aperçu du centre",
-    "totalPrice": "Total des frais mensuels"
+    "totalPrice": "Total des frais mensuels",
+    "consentLabel": "J'accepte le traitement de ces données d'inscription (et confirme l'autorisation du parent/tuteur pour un mineur) conformément à la Politique de confidentialité.",
+    "consentRequired": "Vous devez accepter l'avis de confidentialité pour envoyer l'inscription."
   },
   "PublicOfferings": {
     "subjectsBadge": "Programmes Académiques",
@@ -2272,12 +2274,12 @@
     "waterFeature2": "Relevé mensuel des compteurs et détection de fuites",
     "waterFeature3": "Impression de reçus et rappels de paiement par WhatsApp",
     "waterFeature4": "Suivi des recettes, dépenses et impayés",
-    "waterBtnExplore": "Découvrir la Solution Eau",
+    "waterBtnExplore": "Démarrer Gratuitement",
     "waterBtnGuide": "Guide d'utilisation",
     "waterFooterLink": "Gestion des Associations d'Eau",
     "aboutBadge": "À propos de Bayyane",
     "aboutTitle": "Des logiciels intelligents conçus pour vos réalités de terrain",
-    "aboutSubtitle": "Bayyane est une entreprise marocaine de solutions digitales qui développe des logiciels autonomes et performants pour les organisations, entreprises et associations de divers secteurs.",
+    "aboutSubtitle": "Bayyane est une entreprise de solutions digitales qui développe des logiciels autonomes et performants pour les organisations, entreprises et associations de divers secteurs.",
     "aboutStoryHeading": "Notre Mission & Souveraineté Numérique",
     "aboutStoryText1": "Bayyane est née d'un constat simple : la plupart des logiciels traditionnels cessent de fonctionner dès que la connexion internet faiblit, imposant des abonnements rigides inadaptés aux besoins du terrain.",
     "aboutStoryText2": "Nous concevons des applications innovantes basées sur la philosophie 'Offline-First' : vos données restent sécurisées sur votre appareil, prêtes à l'emploi avec une continuité de service totale et une option cloud évolutive.",
@@ -2324,7 +2326,7 @@
     "serviceWaterBullet1": "Répertoire des adhérents et quartiers avec compteurs",
     "serviceWaterBullet2": "Relevés mensuels avec détection automatique des fuites",
     "serviceWaterBullet3": "Reçus imprimables, dépenses et rappels WhatsApp",
-    "serviceWaterCtaPrimary": "Explorer le Système Eau",
+    "serviceWaterCtaPrimary": "Démarrer Gratuitement",
     "serviceWaterCtaLogin": "Connexion Gestionnaire",
     "serviceWaterCtaMore": "En savoir plus",
     "comingSoonBadge": "Plateforme Évolutive",
@@ -2568,6 +2570,7 @@
     "accept": "Accepter",
     "decline": "Refuser",
     "privacy": "Confidentialité",
-    "legal": "Mentions Légales"
+    "legal": "Mentions Légales",
+    "managePreferences": "Préférences de suivi"
   }
 }

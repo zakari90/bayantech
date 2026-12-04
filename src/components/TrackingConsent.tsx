@@ -6,9 +6,26 @@ import { ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-const CONSENT_KEY = "bayyane_tracking_consent";
+export const CONSENT_KEY = "bayyane_tracking_consent";
+export const OPEN_CONSENT_EVENT = "bayyane:open-consent";
 
 type ConsentState = "loading" | "unset" | "accepted" | "declined";
+
+function clearAnalyticsCookies() {
+  if (typeof document === "undefined") return;
+  document.cookie.split(";").forEach((entry) => {
+    const name = entry.split("=")[0]?.trim();
+    if (name && (name === "_gid" || name === "_gat" || name.startsWith("_ga"))) {
+      document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+    }
+  });
+}
+
+export function openTrackingPreferences() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(OPEN_CONSENT_EVENT));
+  }
+}
 
 export default function TrackingConsent() {
   const locale = useLocale();
@@ -27,6 +44,10 @@ export default function TrackingConsent() {
     } catch {
       setConsent("unset");
     }
+
+    const handleOpen = () => setConsent("unset");
+    window.addEventListener(OPEN_CONSENT_EVENT, handleOpen);
+    return () => window.removeEventListener(OPEN_CONSENT_EVENT, handleOpen);
   }, []);
 
   const handleChoice = (choice: "accepted" | "declined") => {
@@ -34,6 +55,9 @@ export default function TrackingConsent() {
       window.localStorage.setItem(CONSENT_KEY, choice);
     } catch {
       // Ignore storage errors in restricted browsing modes
+    }
+    if (choice === "declined") {
+      clearAnalyticsCookies();
     }
     setConsent(choice);
   };

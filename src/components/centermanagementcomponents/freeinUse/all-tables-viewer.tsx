@@ -107,7 +107,11 @@ export function AllTablesViewer() {
           sortable: true,
           filterable: true,
         },
-        { key: "password", header: t("columns.password") },
+        {
+          key: "password",
+          header: t("columns.password"),
+          render: () => "••••••••",
+        },
         { key: "dataEpoch", header: t("columns.dataEpoch"), sortable: true },
         {
           key: "role",

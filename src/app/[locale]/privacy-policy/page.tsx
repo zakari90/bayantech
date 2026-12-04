@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useLocale } from "next-intl";
+import { openTrackingPreferences } from "@/components/TrackingConsent";
 import {
   ShieldCheck,
   Lock,
@@ -15,12 +17,17 @@ import {
   Layers,
   Server,
   HardDrive,
+  Scale,
+  SlidersHorizontal,
 } from "lucide-react";
 
 type Language = "en" | "fr" | "ar";
 
 export default function PrivacyPolicyPage() {
-  const [lang, setLang] = useState<Language>("en");
+  const locale = useLocale();
+  const initialLang: Language =
+    locale === "ar" || locale === "fr" || locale === "en" ? locale : "en";
+  const [lang, setLang] = useState<Language>(initialLang);
 
   return (
     <div
@@ -550,18 +557,30 @@ export default function PrivacyPolicyPage() {
             {lang === "fr" && "7. Mesure d'Audience & Consentement (Loi 09-08 & RGPD)"}
             {lang === "ar" && "7. التحليلات والموافقة المسبقة (القانون 09-08 وGDPR)"}
           </h2>
-          <p className="text-sm sm:text-base">
+          <p className="text-sm sm:text-base mb-4">
             {lang === "en" &&
-              "In compliance with Morocco Law 09-08 and international privacy standards, optional analytics (Google Analytics) are disabled by default and only load after you click Accept on our consent banner."}
+              "In compliance with Morocco Law 09-08 and international privacy standards, optional analytics (Google Analytics and anonymous first-party product usage events) are disabled by default and only active after you click Accept on our consent banner. You may withdraw or update your choice at any time."}
             {lang === "fr" &&
-              "Conformément à la loi marocaine 09-08 et aux standards internationaux, la mesure d'audience (Google Analytics) est désactivée par défaut et ne se charge qu'après votre consentement explicite."}
+              "Conformément à la loi marocaine 09-08 et aux standards internationaux, la mesure d'audience optionnelle (Google Analytics et télémétrie anonyme de produit) est désactivée par défaut et ne s'active qu'après votre consentement explicite. Vous pouvez retirer ou modifier votre choix à tout moment."}
             {lang === "ar" &&
-              "امتثالاً للقانون المغربي 09-08 والمعايير الدولية، تظل أداة التحليلات (Google Analytics) معطلة افتراضياً ولا يتم تحميلها إلا بعد موافقتك الصريحة عبر إشعار الموافقة."}
+              "امتثالاً للقانون المغربي 09-08 والمعايير الدولية، تظل أدوات التحليلات الاختيارية (Google Analytics وإحصائيات الاستخدام المجهولة) معطلة افتراضياً ولا تعمل إلا بعد موافقتك الصريحة، ويمكنك سحب أو تعديل موافقتك في أي وقت."}
           </p>
+          <button
+            type="button"
+            onClick={openTrackingPreferences}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            <span>
+              {lang === "en" && "Manage Tracking Preferences"}
+              {lang === "fr" && "Gérer les préférences de suivi"}
+              {lang === "ar" && "إدارة تفضيلات التتبع"}
+            </span>
+          </button>
         </section>
 
         {/* Back Link */}
-        <div className="mt-12 text-center">
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-sm transition-all"
@@ -571,6 +590,17 @@ export default function PrivacyPolicyPage() {
               {lang === "en" && "Back to Home"}
               {lang === "fr" && "Retour à l'accueil"}
               {lang === "ar" && "العودة إلى الصفحة الرئيسية"}
+            </span>
+          </Link>
+          <Link
+            href="/legal"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-sm transition-all"
+          >
+            <Scale className="w-4 h-4 text-indigo-400" />
+            <span>
+              {lang === "en" && "Legal Notice"}
+              {lang === "fr" && "Mentions Légales"}
+              {lang === "ar" && "الإشعار القانوني"}
             </span>
           </Link>
         </div>

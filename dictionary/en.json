@@ -2176,7 +2176,9 @@
     "success": "Registration submitted successfully!",
     "successDescription": "We will contact you soon with next steps.",
     "centerOverview": "Center Overview",
-    "totalPrice": "Total Monthly Fees"
+    "totalPrice": "Total Monthly Fees",
+    "consentLabel": "I agree to the processing of this registration data (and confirm parent/guardian authorization if registering a minor) in accordance with the Privacy Policy.",
+    "consentRequired": "You must accept the privacy notice to submit registration."
   },
   "PublicOfferings": {
     "subjectsBadge": "Academic Programs",
@@ -2300,12 +2302,12 @@
     "waterFeature2": "Monthly meter readings with automatic leak detection",
     "waterFeature3": "Printable receipts and WhatsApp payment reminders",
     "waterFeature4": "Income, expense logs, and pending dues tracking",
-    "waterBtnExplore": "Explore Water System & Get Started",
+    "waterBtnExplore": "Start Free Edition",
     "waterBtnGuide": "How It Works Guide",
     "waterFooterLink": "Water Association System",
     "aboutBadge": "About Bayyane",
     "aboutTitle": "Smart, resilient software engineered for real-world impact",
-    "aboutSubtitle": "Bayyane is a Moroccan digital solutions company engineering autonomous, high-performance software for organizations, businesses, and community initiatives across sectors.",
+    "aboutSubtitle": "Bayyane is a digital solutions company engineering autonomous, high-performance software for organizations, businesses, and community initiatives across sectors.",
     "aboutStoryHeading": "Our Vision & Digital Sovereignty",
     "aboutStoryText1": "Bayyane was born from an essential need: conventional systems break down the moment the internet connection drops, relying on rigid subscriptions that do not fit everyday operational realities.",
     "aboutStoryText2": "We build with an 'Offline-First' architecture: your operations remain uninterrupted, your data stays securely on your device, with seamless optional cloud scalability whenever needed.",
@@ -2352,7 +2354,7 @@
     "serviceWaterBullet1": "Member & neighborhood directory with meter tracking",
     "serviceWaterBullet2": "Monthly readings with automatic leak detection",
     "serviceWaterBullet3": "Printable receipts, expenses & WhatsApp reminders",
-    "serviceWaterCtaPrimary": "Explore Water System",
+    "serviceWaterCtaPrimary": "Start Free Edition",
     "serviceWaterCtaLogin": "Manager Login",
     "serviceWaterCtaMore": "Learn more",
     "comingSoonBadge": "Expanding Platform",
@@ -2596,6 +2598,7 @@
     "accept": "Accept",
     "decline": "Decline",
     "privacy": "Privacy Policy",
-    "legal": "Legal"
+    "legal": "Legal",
+    "managePreferences": "Tracking Preferences"
   }
 }

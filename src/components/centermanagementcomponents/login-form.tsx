@@ -18,11 +18,13 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/authContext";
 import { loginWithRole } from "@/lib/actionsClient";
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
 import {
   AlertCircle,
   CheckCircle2,
   Eye,
   EyeOff,
+  Home,
   Info,
   Loader2,
   Lock,
@@ -385,10 +387,19 @@ export function LoginForm({
               </div>
             </div>
 
-            {/* Utility Footer (Theme & Lang) */}
-            <div className="flex items-center justify-center gap-4">
-              <ModeToggle />
-              <LanguageSwitcher />
+            {/* Utility Footer (Home, Theme & Lang) */}
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Home className="h-3.5 w-3.5" />
+                <span>{t("backToHome")}</span>
+              </Link>
+              <div className="flex items-center gap-2">
+                <ModeToggle />
+                <LanguageSwitcher />
+              </div>
             </div>
           </CardContent>
         </Card>

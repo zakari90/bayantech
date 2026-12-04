@@ -1,5 +1,6 @@
 import db from "@/lib/db";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { getSession } from "@/lib/server-auth";
 import { TELEMETRY_EVENTS, type TelemetryEvent } from "@/lib/telemetry";
 import { NextResponse } from "next/server";
 
@@ -75,6 +76,11 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
+    const session = (await getSession()) as { user?: { role?: string } } | null;
+    if (!session?.user || session.user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const [
       total,
       adminRegistered,

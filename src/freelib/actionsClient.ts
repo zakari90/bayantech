@@ -6,6 +6,11 @@ import { jwtVerify, SignJWT } from "jose";
 import Cookies from "js-cookie";
 import { Role, getDb } from "./dexie/dbSchema";
 import { userActions } from "./dexie/freedexieaction";
+import {
+  hashLocalPassword,
+  isHashedLocalPassword,
+  verifyLocalPassword,
+} from "./utils/localPassword";
 
 const secretKey = "secret";
 const key = new TextEncoder().encode(secretKey);
@@ -122,13 +127,25 @@ export async function loginWithRole(
     let localUser: any = await userActions.getLocalByEmail?.(email);
 
     if (localUser) {
-      if (localUser.password !== password) {
+      const passwordMatches = await verifyLocalPassword(
+        password,
+        localUser.password,
+      );
+      if (!passwordMatches) {
         return {
           error: { field: "password", message: t("errors.loginFailed") },
           success: false,
           role: submittedRole,
           data: undefined,
         };
+      }
+
+      if (!isHashedLocalPassword(localUser.password)) {
+        const upgradedHash = await hashLocalPassword(password);
+        await userActions.update(localUser.id, {
+          password: upgradedHash,
+          updatedAt: Date.now(),
+        });
       }
 
       if (localUser.role !== Role.ADMIN) {

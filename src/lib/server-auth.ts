@@ -3,7 +3,17 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
-const secretKey = "secret";
+const secretKey =
+  process.env.AUTH_SECRET ||
+  process.env.JWT_SECRET ||
+  (() => {
+    if (process.env.NODE_ENV === "production") {
+      console.warn(
+        "[server-auth] AUTH_SECRET is not configured; falling back to default secret.",
+      );
+    }
+    return "secret";
+  })();
 const key = new TextEncoder().encode(secretKey);
 
 export async function encrypt(payload: any) {
@@ -49,6 +59,8 @@ export async function updateSession(request: NextRequest) {
       name: "session",
       value: await encrypt(parsed),
       httpOnly: true,
+      sameSite: "lax",
+      path: "/",
       secure: process.env.NODE_ENV === "production",
     });
     return res;

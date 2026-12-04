@@ -21,6 +21,8 @@ import { toast } from "sonner";
 import { Role, getDb } from "@/freelib/dexie/dbSchema";
 import { userActions } from "@/freelib/dexie/freedexieaction";
 import { generateObjectId } from "@/freelib/utils/generateObjectId";
+import { hashLocalPassword } from "@/freelib/utils/localPassword";
+import { trackTelemetry } from "@/lib/telemetry";
 
 interface AdminRegistrationDialogProps {
   open: boolean;
@@ -84,11 +86,12 @@ export function AdminRegistrationDialog({
 
     try {
       // 100% local registration
+      const hashedPassword = await hashLocalPassword(formData.password);
       const newAdmin = {
         id: generateObjectId(),
         name: formData.name,
         email: formData.email,
-        password: formData.password,
+        password: hashedPassword,
         role: Role.ADMIN,
         createdAt: Date.now(),
         updatedAt: Date.now(),
@@ -99,12 +102,8 @@ export function AdminRegistrationDialog({
 
       await userActions.create(newAdmin);
 
-      // Track free version admin registration — fire and forget
-      fetch("/api/telemetry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event: "ADMIN_REGISTERED" }),
-      }).catch(() => {});
+      // Track free version admin registration only if user consented
+      trackTelemetry("ADMIN_REGISTERED");
 
       setSuccess(true);
       toast.success(t("successMessage") || "Admin registered successfully!");

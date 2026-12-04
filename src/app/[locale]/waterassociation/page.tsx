@@ -21,6 +21,7 @@ import {
   FileSpreadsheet,
   Gauge,
   HelpCircle,
+  Home,
   ShieldCheck,
   Sparkles,
   TrendingDown,
@@ -419,6 +420,17 @@ export default function WaterAssociationPresentationPage() {
 
           {/* Quick Nav Links & Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1.5 rounded-lg hover:bg-muted"
+              title={isRtl ? "الرئيسية" : locale === "fr" ? "Accueil" : "Home"}
+            >
+              <Home className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+              <span className="hidden sm:inline">
+                {isRtl ? "الرئيسية" : locale === "fr" ? "Accueil" : "Home"}
+              </span>
+            </Link>
+
             <Link
               href="/waterassociation/how-it-works"
               className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1.5 rounded-lg hover:bg-muted"

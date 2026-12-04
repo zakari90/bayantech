@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -50,6 +51,7 @@ export function PublicRegistrationDialog({
   const [success, setSuccess] = useState(false);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loadingSubjects, setLoadingSubjects] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -98,6 +100,10 @@ export function PublicRegistrationDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!consentAccepted) {
+      toast.error(t("consentRequired"));
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -110,6 +116,7 @@ export function PublicRegistrationDialog({
           type,
           centerId,
           ...formData,
+          consentAccepted: true,
         }),
       });
 
@@ -132,6 +139,7 @@ export function PublicRegistrationDialog({
           parentPhone: "",
           selectedSubjects: [],
         });
+        setConsentAccepted(false);
         setSuccess(false);
         onOpenChange(false);
       }, 2500);
@@ -155,6 +163,7 @@ export function PublicRegistrationDialog({
         parentPhone: "",
         selectedSubjects: [],
       });
+      setConsentAccepted(false);
       onOpenChange(false);
     }
   };
@@ -419,11 +428,36 @@ export function PublicRegistrationDialog({
               </div>
             )}
 
+            {/* Privacy Consent Checkbox */}
+            <div className="flex items-start gap-2.5 pt-2">
+              <Checkbox
+                id="public-reg-consent"
+                checked={consentAccepted}
+                onCheckedChange={(checked) =>
+                  setConsentAccepted(checked === true)
+                }
+                disabled={isSubmitting}
+              />
+              <label
+                htmlFor="public-reg-consent"
+                className="text-xs text-muted-foreground leading-relaxed cursor-pointer"
+              >
+                {t("consentLabel")}{" "}
+                <Link
+                  href="/privacy-policy"
+                  target="_blank"
+                  className="text-primary hover:underline underline-offset-2 font-medium"
+                >
+                  ↗
+                </Link>
+              </label>
+            </div>
+
             {/* Submit Button */}
             <Button
               type="submit"
-              className="w-full mt-6"
-              disabled={isSubmitting}
+              className="w-full mt-4"
+              disabled={isSubmitting || !consentAccepted}
             >
               {isSubmitting ? (
                 <>

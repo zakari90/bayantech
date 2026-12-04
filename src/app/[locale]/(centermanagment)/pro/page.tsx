@@ -8,7 +8,8 @@ import Lottie from "lottie-react";
 import studentAnimation from "../../../Student-transparent.json";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Home } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import PWAInstallationGuide from "@/components/pwa-installation-guide";
 import { InstallAppButton } from "@/components/install-app-button";
 
@@ -125,8 +126,15 @@ function HomePageContent() {
 
       {/* Top Bar Navigation */}
       <nav className="absolute top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-transparent">
-        {/* Empty div for flex layout spacing */}
-        <div></div>
+        <Link
+          href="/"
+          className="hover:cursor-pointer flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 backdrop-blur-md border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:bg-white/75 text-slate-700 text-sm font-semibold transition-all duration-200"
+        >
+          <Home size={16} />
+          <span className="hidden sm:inline">
+            {isRtl ? "الرئيسية" : locale === "fr" ? "Accueil" : "Home"}
+          </span>
+        </Link>
 
         <div className="flex items-center gap-4">
           <InstallAppButton />

@@ -16,6 +16,9 @@ const PublicRegistrationSchema = z.object({
   parentName: z.string().trim().max(120).optional(),
   parentPhone: z.string().trim().max(30).optional(),
   selectedSubjects: z.array(z.string().trim().max(64)).optional(),
+  consentAccepted: z.literal(true, {
+    message: "Privacy consent is required",
+  }),
 });
 
 // POST /api/public/register - Public registration for students/teachers
