@@ -7,6 +7,8 @@ import EnrollmentChart from "@/components/centermanagementcomponents/freeinUse/e
 import { DeleteAllDataButton } from "@/components/centermanagementcomponents/freeinUse/masterDelete";
 import PageHeader from "@/components/centermanagementcomponents/freeinUse/page-header";
 import SystemActivityLog from "@/components/centermanagementcomponents/freeinUse/systemActivitylog";
+import { BackupReminderBanner } from "@/freelib/backup/BackupReminderBanner";
+import { performFreeDatabaseExport } from "@/utils/backupUtils";
 import { useTranslations } from "next-intl";
 
 export default function AdminDashboardClient() {
@@ -16,6 +18,7 @@ export default function AdminDashboardClient() {
     <>
       <div className="container mx-auto p-4 sm:p-6 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
         <PageHeader title={t("title")} subtitle={t("subtitle")} />
+        <BackupReminderBanner runExport={performFreeDatabaseExport} />
         <AdminStatsCards />
 
         {/* Quick Actions */}

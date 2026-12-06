@@ -1,4 +1,7 @@
 import Dexie, { Table } from "dexie";
+import { log } from "@/freelib/diag";
+import { installFolderBackupHooks } from "@/freelib/backup/folderBackupScheduler";
+import { isActive, softDelete } from "./softDelete";
 
 export interface TimeTableEntry {
   id: string;
@@ -9,6 +12,8 @@ export interface TimeTableEntry {
   centerId?: string;
   createdAt: number;
   updatedAt: number;
+  deletedAt?: number;
+  deletedReason?: string;
 }
 
 export interface AttendanceSession {
@@ -22,6 +27,8 @@ export interface AttendanceSession {
   scheduleId?: string; // Links this session to a specific timetable entry
   createdAt: number;
   updatedAt: number;
+  deletedAt?: number;
+  deletedReason?: string;
 }
 
 export interface AttendanceRecord {
@@ -34,6 +41,8 @@ export interface AttendanceRecord {
   status: string;
   remarks: string;
   updatedAt: number;
+  deletedAt?: number;
+  deletedReason?: string;
 }
 
 export interface RegisterMember {
@@ -42,6 +51,8 @@ export interface RegisterMember {
   externalId: string;
   name: string;
   updatedAt: number;
+  deletedAt?: number;
+  deletedReason?: string;
 }
 
 export const SCHEDULE_DB_NAME = "freeSchedule";
@@ -66,8 +77,25 @@ export class ScheduleDatabase extends Dexie {
       records: "id, sessionId, externalId, updatedAt",
       registerMembers: "id, scheduleId, externalId",
     });
-    // Add 'title' to searchable fields or indices if needed,
-    // but typically id and day are enough for filtering in this app.
+    // Version 4: Soft delete optional fields (no index on deletedAt)
+    this.version(4)
+      .stores({
+        timetables: "id, day, startTime, endTime, centerId",
+        sessions: "id, date, shift, scheduleId, updatedAt",
+        records: "id, sessionId, externalId, updatedAt",
+        registerMembers: "id, scheduleId, externalId",
+      })
+      .upgrade(() => {
+        log("DB", "version upgrade start", { from: 3, to: 4, db: SCHEDULE_DB_NAME });
+        log("DB", "version upgrade end", { from: 3, to: 4, db: SCHEDULE_DB_NAME });
+      });
+
+    installFolderBackupHooks(this, [
+      "timetables",
+      "sessions",
+      "records",
+      "registerMembers",
+    ]);
   }
 }
 
@@ -79,6 +107,13 @@ export function getScheduleDb(): ScheduleDatabase {
     _scheduleDb = new ScheduleDatabase();
   }
   return _scheduleDb;
+}
+
+export function closeScheduleDb(): void {
+  if (_scheduleDb) {
+    _scheduleDb.close();
+    _scheduleDb = null;
+  }
 }
 
 export const scheduleDb = new Proxy({} as ScheduleDatabase, {
@@ -99,10 +134,11 @@ export const timeTableActions = {
     return await scheduleDb.timetables.put(entry);
   },
   getAll: async () => {
-    return await scheduleDb.timetables.toArray();
+    const all = await scheduleDb.timetables.toArray();
+    return all.filter(isActive);
   },
-  delete: async (id: string) => {
-    return await scheduleDb.timetables.delete(id);
+  delete: async (id: string, reason?: string) => {
+    return await softDelete(scheduleDb.timetables, id, reason);
   },
 };
 
@@ -123,12 +159,14 @@ export const attendanceActions = {
   },
 
   getSession: async (id: string) => {
-    const session = await scheduleDb.sessions.get(id);
-    const records = await scheduleDb.records
+    const rawSession = await scheduleDb.sessions.get(id);
+    const session = rawSession && isActive(rawSession) ? rawSession : undefined;
+    if (!session) return { session: undefined, records: [] };
+    const rawRecords = await scheduleDb.records
       .where("sessionId")
       .equals(id)
       .toArray();
-    return { session, records };
+    return { session, records: rawRecords.filter(isActive) };
   },
 
   getDailySession: async (
@@ -140,7 +178,7 @@ export const attendanceActions = {
     let query = scheduleDb.sessions
       .where("date")
       .equals(date)
-      .and((s) => s.shift === shift);
+      .and((s) => isActive(s) && s.shift === shift);
 
     if (scheduleId) {
       query = query.and((s) => s.scheduleId === scheduleId);
@@ -151,35 +189,33 @@ export const attendanceActions = {
     const session = await query.first();
 
     if (session) {
-      const records = await scheduleDb.records
+      const rawRecords = await scheduleDb.records
         .where("sessionId")
         .equals(session.id)
         .toArray();
-      return { session, records };
+      return { session, records: rawRecords.filter(isActive) };
     }
     return { session: null, records: [] };
   },
 
   getAllSessions: async () => {
-    return await scheduleDb.sessions.orderBy("date").reverse().toArray();
+    const all = await scheduleDb.sessions.orderBy("date").reverse().toArray();
+    return all.filter(isActive);
   },
 
-  deleteSession: async (id: string) => {
-    return await scheduleDb.transaction(
-      "rw",
-      [scheduleDb.sessions, scheduleDb.records],
-      async () => {
-        await scheduleDb.sessions.delete(id);
-        await scheduleDb.records.where("sessionId").equals(id).delete();
-      },
-    );
+  deleteSession: async (id: string, reason?: string) => {
+    await softDelete(scheduleDb.sessions, id, reason);
   },
 
-  clearSessionRecords: async (sessionId: string) => {
-    return await scheduleDb.records
+  clearSessionRecords: async (sessionId: string, reason?: string) => {
+    const records = await scheduleDb.records
       .where("sessionId")
       .equals(sessionId)
-      .delete();
+      .filter(isActive)
+      .toArray();
+    for (const r of records) {
+      await softDelete(scheduleDb.records, r.id, reason);
+    }
   },
 
   /**
@@ -193,7 +229,7 @@ export const attendanceActions = {
     const sessions = await scheduleDb.sessions
       .orderBy("date")
       .reverse()
-      .filter((s) => s.name === registerName)
+      .filter((s) => isActive(s) && s.name === registerName)
       .limit(1)
       .toArray();
 
@@ -202,6 +238,7 @@ export const attendanceActions = {
     const records = await scheduleDb.records
       .where("sessionId")
       .equals(sessions[0].id)
+      .filter(isActive)
       .toArray();
 
     return records;
@@ -228,10 +265,11 @@ export const attendanceActions = {
 
   getRegisterMembers: async (scheduleId: string) => {
     if (!scheduleId) return [];
-    return await scheduleDb.registerMembers
+    const all = await scheduleDb.registerMembers
       .where("scheduleId")
       .equals(scheduleId)
       .toArray();
+    return all.filter(isActive);
   },
 
   /**
@@ -247,11 +285,12 @@ export const attendanceActions = {
   > => {
     if (!scheduleId) return [];
 
-    // All saved sessions for this register
-    const sessions = await scheduleDb.sessions
+    // All saved active sessions for this register
+    const rawSessions = await scheduleDb.sessions
       .where("scheduleId")
       .equals(scheduleId)
       .sortBy("date");
+    const sessions = rawSessions.filter(isActive);
 
     const results: {
       session: AttendanceSession;
@@ -266,7 +305,7 @@ export const attendanceActions = {
           (await scheduleDb.records
             .where("sessionId")
             .equals(session.id)
-            .and((r) => r.externalId === externalId)
+            .and((r) => isActive(r) && r.externalId === externalId)
             .first()) ?? null;
       }
       if (!record) {
@@ -274,7 +313,7 @@ export const attendanceActions = {
           (await scheduleDb.records
             .where("sessionId")
             .equals(session.id)
-            .and((r) => r.name === memberName)
+            .and((r) => isActive(r) && r.name === memberName)
             .first()) ?? null;
       }
       results.push({ session, record });
@@ -298,19 +337,22 @@ export const attendanceActions = {
 
     const yearNum = parseInt(year);
 
-    // 1. Get all permanent members for this register
-    const members = await scheduleDb.registerMembers
-      .where("scheduleId")
-      .equals(scheduleId)
-      .toArray();
+    // 1. Get all permanent active members for this register
+    const members = (
+      await scheduleDb.registerMembers
+        .where("scheduleId")
+        .equals(scheduleId)
+        .toArray()
+    ).filter(isActive);
 
-    // 2. Get all sessions for this register in this month/year.
+    // 2. Get all active sessions for this register in this month/year.
     //    Filter by date timestamp — locale-independent, works even if the
     //    stored `session.month` string is in a different language.
     const sessions = await scheduleDb.sessions
       .where("scheduleId")
       .equals(scheduleId)
       .filter((s) => {
+        if (!isActive(s)) return false;
         const d = new Date(s.date);
         return d.getMonth() + 1 === monthIndex && d.getFullYear() === yearNum;
       })
@@ -318,11 +360,13 @@ export const attendanceActions = {
 
     const sessionIds = sessions.map((s) => s.id);
 
-    // 3. Get all records for these sessions
-    const records = await scheduleDb.records
-      .where("sessionId")
-      .anyOf(sessionIds)
-      .toArray();
+    // 3. Get all active records for these sessions
+    const records = (
+      await scheduleDb.records
+        .where("sessionId")
+        .anyOf(sessionIds)
+        .toArray()
+    ).filter(isActive);
 
     // Group records by sessionId for easy lookup
     const recordsBySession: Record<string, AttendanceRecord[]> = {};

@@ -1,8 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import { useLocale } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -10,18 +8,19 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import {
-  Receipt,
-  FileSpreadsheet,
-  Settings,
   Download,
-  Sparkles,
-  ShieldCheck,
+  FileSpreadsheet,
   HelpCircle,
-  TrendingDown,
   LogOut,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  TrendingDown
 } from "lucide-react";
+import { useLocale } from "next-intl";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";

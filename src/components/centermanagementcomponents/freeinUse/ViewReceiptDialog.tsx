@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { Eye, Loader2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PdfExporter from "./pdfExporter";
+import { VoidPaymentDialog } from "./VoidPaymentDialog";
+import { EntityHistoryDialog } from "./EntityHistoryDialog";
 import {
   Card,
   CardContent,
@@ -39,6 +41,8 @@ interface Receipt {
   description: string | null;
   date: string;
   createdAt: string;
+  voidedAt?: number;
+  voidReason?: string;
   student?: {
     id: string;
     name: string;
@@ -116,6 +120,8 @@ export default function ViewReceiptDialog({
         description: receiptData.description ?? null,
         date: new Date(receiptData.date).toISOString(),
         createdAt: new Date(receiptData.createdAt).toISOString(),
+        voidedAt: receiptData.voidedAt,
+        voidReason: receiptData.voidReason,
         student: student
           ? {
               id: student.id,
@@ -300,14 +306,42 @@ export default function ViewReceiptDialog({
                   </span>
                   <span
                     className={`text-3xl font-black ${
-                      receipt.type === "STUDENT_PAYMENT"
-                        ? "text-green-600"
-                        : "text-orange-600"
+                      receipt.voidedAt
+                        ? "line-through text-muted-foreground"
+                        : receipt.type === "STUDENT_PAYMENT"
+                          ? "text-green-600"
+                          : "text-orange-600"
                     }`}
                   >
                     MAD {receipt.amount.toFixed(2)}
                   </span>
+                  {receipt.voidedAt && (
+                    <div className="mt-1">
+                      <Badge variant="destructive">{t("voidedBadge")}</Badge>
+                      {receipt.voidReason && (
+                        <p className="text-xs text-destructive mt-1">
+                          {receipt.voidReason}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
+              </div>
+
+              <div className="no-print flex flex-wrap justify-end gap-2 pt-2">
+                <EntityHistoryDialog
+                  table="receipts"
+                  recordId={receipt.id}
+                  label={`#${receipt.receiptNumber}`}
+                />
+                {!receipt.voidedAt && (
+                  <VoidPaymentDialog
+                    receiptId={receipt.id}
+                    receiptNumber={receipt.receiptNumber}
+                    amount={receipt.amount}
+                    onVoided={fetchReceipt}
+                  />
+                )}
               </div>
 
               {/* Footer */}

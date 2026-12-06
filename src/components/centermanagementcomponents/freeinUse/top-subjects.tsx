@@ -58,8 +58,10 @@ export default function TopSubjects() {
       // Use all entities (status field is removed in local mode)
       const adminStudents = studentsData;
       const activeSubjects = subjectsData;
-      const activeEnrollments = studentSubjectsData.filter((ss) =>
-        adminStudents.some((s) => s.id === ss.studentId),
+      const activeEnrollments = studentSubjectsData.filter(
+        (ss) =>
+          adminStudents.some((s) => s.id === ss.studentId) &&
+          activeSubjects.some((sub) => sub.id === ss.subjectId),
       );
 
       // Map subjects with enrollment counts and teachers

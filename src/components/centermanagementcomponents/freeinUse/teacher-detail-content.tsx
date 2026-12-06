@@ -22,6 +22,7 @@ import {
   subjectActions,
 } from "@/freelib/dexie/freedexieaction";
 import EditTeacherDialog from "@/components/centermanagementcomponents/freeinUse/EditTeacherDialog";
+import { EntityHistoryDialog } from "./EntityHistoryDialog";
 
 interface Subject {
   id: string;
@@ -199,6 +200,11 @@ export function TeacherDetailContent({
                 {t("overview")}
               </CardDescription>
             </div>
+            <EntityHistoryDialog
+              table="teachers"
+              recordId={teacher.id}
+              label={teacher.name}
+            />
           </CardHeader>
 
           <CardContent className={`${isModal ? "space-y-3" : "space-y-4"}`}>

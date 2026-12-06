@@ -30,11 +30,20 @@ import {
   isScheduleDatabaseCreated,
   timeTableActions,
 } from "@/freelib/dexie/scheduleDb";
-import { hasScheduleData, seedScheduleDemoData } from "@/freelib/seedDemoData";
+import {
+  hasRealScheduleData,
+  hasScheduleData,
+  seedScheduleDemoData,
+} from "@/freelib/seedDemoData";
 import { useAutoBackup } from "@/hooks/useAutoBackup";
+import { BackupReminderBanner } from "@/freelib/backup/BackupReminderBanner";
+import { FolderBackupCard } from "@/freelib/backup/FolderBackupCard";
+import { initFolderBackupSync } from "@/freelib/backup/folderBackupScheduler";
+import { markBackupDone } from "@/freelib/backup/backupStatus";
 import { useCacheStatusStore } from "@/stores/useCacheStatusStore";
 import { performCombinedScheduleBackup } from "@/utils/backupUtils";
-import { Home, Loader2, Moon, PlayCircle, Sparkles, Sun } from "lucide-react";
+import { HelpCircle, Home, Loader2, Moon, PlayCircle, Sparkles, Sun } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -48,8 +57,10 @@ import { WelcomeDialog } from "./attendance/components/WelcomeDialog";
 
 function SchedulePageContent() {
   const locale = useLocale();
+  const tAdmin = useTranslations("AdminLayout");
   const { theme, setTheme } = useTheme();
   const [showWelcome, setShowWelcome] = useState(false);
+  const [hasRealData, setHasRealData] = useState(true);
 
   useEffect(() => {
     // Check for first visit (empty state) without triggering creation
@@ -173,6 +184,7 @@ function SchedulePageContent() {
   const handleAutoSave = async () => {
     try {
       await performCombinedScheduleBackup();
+      markBackupDone();
       toast.success(t_shared("autoSave.savedToast"));
     } catch (error) {
       console.error("Auto-save failed:", error);
@@ -181,8 +193,22 @@ function SchedulePageContent() {
 
   useAutoBackup(handleAutoSave);
 
+  useEffect(() => {
+    initFolderBackupSync();
+  }, []);
+
+  useEffect(() => {
+    hasRealScheduleData()
+      .then(setHasRealData)
+      .catch(() => setHasRealData(false));
+  }, [refreshKey]);
+
   return (
     <div className="container mx-auto p-4 sm:p-6 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <BackupReminderBanner runExport={performCombinedScheduleBackup} />
+        <FolderBackupCard />
+      </div>
       <Tabs
         value={activeTab}
         onValueChange={handleTabChange}
@@ -200,22 +226,24 @@ function SchedulePageContent() {
           </TabsList>
 
           <div className="flex hover:cursor-pointer items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isSeedingDemo}
-              onClick={handleDemoButtonClick}
-              className="gap-1.5 rounded-full border-amber-500/40 bg-amber-500/5 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer"
-            >
-              {isSeedingDemo ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Sparkles className="h-4 w-4 text-amber-500" />
-              )}
-              <span className="hidden sm:inline">
-                {isSeedingDemo ? tAttendance("demoLoading") : tAttendance("demoBtn")}
-              </span>
-            </Button>
+            {!hasRealData && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isSeedingDemo}
+                onClick={handleDemoButtonClick}
+                className="gap-1.5 rounded-full border-amber-500/40 bg-amber-500/5 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer"
+              >
+                {isSeedingDemo ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4 text-amber-500" />
+                )}
+                <span className="hidden sm:inline">
+                  {isSeedingDemo ? tAttendance("demoLoading") : tAttendance("demoBtn")}
+                </span>
+              </Button>
+            )}
 
             <Dialog
               onOpenChange={(open) => {
@@ -264,6 +292,20 @@ function SchedulePageContent() {
                 </div>
               </DialogContent>
             </Dialog>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="gap-1.5 rounded-full cursor-pointer"
+              title={tAdmin("howItWorks")}
+            >
+              <Link href="/schedule/how-it-works">
+                <HelpCircle size={16} className="text-blue-500" />
+                <span className="hidden sm:inline text-xs font-semibold">
+                  {tAdmin("howItWorks")}
+                </span>
+              </Link>
+            </Button>
             <Button
               variant="outline"
               size="sm"

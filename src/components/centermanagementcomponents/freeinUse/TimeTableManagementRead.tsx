@@ -23,6 +23,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { getDb } from "@/freelib/dexie/dbSchema";
+import { isActive } from "@/freelib/dexie/softDelete";
 import { useAuth } from "@/freelib/context/freeauthContext";
 import { useLocalizedConstants } from "@/components/centermanagementcomponents/freeinUse/useLocalizedConstants";
 
@@ -113,13 +114,18 @@ export default function TimetableManagement({
   const data = useLiveQuery(async () => {
     if (!user?.id) return null;
 
-    const [allSchedules, allTeachers, allSubjects, allCenters] =
+    const [rawSchedules, rawTeachers, rawSubjects, rawCenters] =
       await Promise.all([
         getDb().schedules.toArray(),
         getDb().teachers.toArray(),
         getDb().subjects.toArray(),
         getDb().centers.toArray(),
       ]);
+
+    const allSchedules = rawSchedules.filter(isActive);
+    const allTeachers = rawTeachers.filter(isActive);
+    const allSubjects = rawSubjects.filter(isActive);
+    const allCenters = rawCenters.filter(isActive);
 
     const isAdmin = user.role?.toUpperCase() === "ADMIN";
 

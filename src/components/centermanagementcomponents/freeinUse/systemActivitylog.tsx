@@ -21,6 +21,7 @@ import {
   studentActions,
   receiptActions,
 } from "@/freelib/dexie/freedexieaction";
+import { isNotVoided } from "@/freelib/dexie/softDelete";
 import { ReceiptType, Role } from "@/freelib/dexie/dbSchema";
 
 interface ActivityLog {
@@ -57,7 +58,7 @@ export default function SystemActivityLog() {
       const activeCenters = allCenters;
       const activeUsers = allUsers;
       const activeStudents = allStudents;
-      const activeReceipts = allReceipts;
+      const activeReceipts = allReceipts.filter(isNotVoided);
 
       // ✅ Generate activity log from local data
       const activitiesData: ActivityLog[] = [];

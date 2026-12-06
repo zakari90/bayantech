@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Dexie, { Table } from "dexie";
+import { log } from "@/freelib/diag";
+import { installFolderBackupHooks } from "@/freelib/backup/folderBackupScheduler";
 
 // Enums
 export enum Role {
@@ -11,11 +13,21 @@ export enum ReceiptType {
   TEACHER_PAYMENT = "TEACHER_PAYMENT",
 }
 
+export type ChangeLogOp =
+  | "create"
+  | "update"
+  | "delete"
+  | "restore"
+  | "void"
+  | "purge";
+
 // Base interface for all entities
 export interface BaseEntity {
   id: string;
   createdAt: number;
   updatedAt: number;
+  deletedAt?: number; // ms timestamp, absent = active
+  deletedReason?: string;
 }
 
 // Entity Interfaces
@@ -111,6 +123,18 @@ export interface Receipt extends BaseEntity {
   studentId?: string;
   teacherId?: string;
   adminId?: string;
+  voidedAt?: number;
+  voidReason?: string;
+}
+
+export interface ChangeLogEntry {
+  id?: number;
+  at: number;
+  table: string;
+  recordId: string;
+  op: ChangeLogOp;
+  changes: string;
+  actor: string;
 }
 
 export interface Schedule extends BaseEntity {
@@ -138,11 +162,12 @@ export class AppDatabase extends Dexie {
   studentSubjects!: Table<StudentSubject>;
   receipts!: Table<Receipt>;
   schedules!: Table<Schedule>;
+  changeLog!: Table<ChangeLogEntry, number>;
 
   constructor() {
     super(DB_NAME);
 
-    this.version(1).stores({
+    const v1Stores = {
       centers: "id, adminId, updatedAt",
       users: "id, &email, role, updatedAt",
       teachers: "id, email, updatedAt",
@@ -152,7 +177,39 @@ export class AppDatabase extends Dexie {
       studentSubjects: "id, studentId, subjectId, teacherId, [studentId+subjectId], [studentId+teacherId], [subjectId+teacherId], updatedAt",
       receipts: "id, &receiptNumber, studentId, teacherId, adminId, type, date, [studentId+date], [teacherId+date], [type+date], updatedAt",
       schedules: "id, teacherId, subjectId, centerId, adminId, day, [centerId+day], [teacherId+day], [subjectId+day], updatedAt",
-    });
+    };
+
+    this.version(1).stores(v1Stores);
+
+    // Version 2: Soft delete & payment void optional fields (no index on deletedAt)
+    this.version(2)
+      .stores(v1Stores)
+      .upgrade(() => {
+        log("DB", "version upgrade start", { from: 1, to: 2 });
+        log("DB", "version upgrade end", { from: 1, to: 2 });
+      });
+
+    // Version 3: Audit changeLog table
+    this.version(3)
+      .stores({
+        ...v1Stores,
+        changeLog: "++id, at, [table+recordId]",
+      })
+      .upgrade(() => {
+        log("DB", "version upgrade start", { from: 2, to: 3 });
+        log("DB", "version upgrade end", { from: 2, to: 3 });
+      });
+
+    installFolderBackupHooks(this, [
+      "centers",
+      "teachers",
+      "students",
+      "subjects",
+      "teacherSubjects",
+      "studentSubjects",
+      "receipts",
+      "schedules",
+    ]);
   }
 }
 
@@ -169,6 +226,13 @@ export function getDb(): AppDatabase {
     _localDb = new AppDatabase();
   }
   return _localDb;
+}
+
+export function closeLocalDb(): void {
+  if (_localDb) {
+    _localDb.close();
+    _localDb = null;
+  }
 }
 
 /**

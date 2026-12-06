@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/freelib/context/freeauthContext";
 import { ReceiptType } from "@/freelib/dexie/dbSchema";
 import { receiptActions } from "@/freelib/dexie/freedexieaction";
+import { isNotVoided } from "@/freelib/dexie/softDelete";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Banknote, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -27,7 +28,7 @@ export default function ReceiptsSummary() {
       if (!user) return null;
 
       const receipts = await receiptActions.getAll();
-      const activeReceipts = receipts; // In local-only mode, we use direct local data
+      const activeReceipts = receipts.filter(isNotVoided);
 
       const now = new Date();
       const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);

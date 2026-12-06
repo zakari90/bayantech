@@ -25,6 +25,7 @@ import {
   userActions,
 } from "@/freelib/dexie/freedexieaction";
 import { ReceiptType } from "@/freelib/dexie/dbSchema";
+import { isNotVoided } from "@/freelib/dexie/softDelete";
 
 interface Center {
   id: string;
@@ -53,7 +54,7 @@ export default function CenterOverview() {
       const activeCenters = allCenters;
       const activeStudents = allStudents;
       const activeTeachers = allTeachers;
-      const activeReceipts = allReceipts;
+      const activeReceipts = allReceipts.filter(isNotVoided);
 
       // ✅ Build centers data with stats
       const centersData: Center[] = activeCenters.map((center) => {

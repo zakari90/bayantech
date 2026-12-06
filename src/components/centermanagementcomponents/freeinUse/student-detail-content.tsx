@@ -18,6 +18,8 @@ import {
 import { paymentService } from "@/freelib/services/paymentService";
 import { PaymentStatus } from "@/freelib/payment-utils";
 import { PaymentStatusBadge } from "@/components/centermanagementcomponents/freeinUse/payment-status-badge";
+import { EntityHistoryDialog } from "./EntityHistoryDialog";
+import { VoidPaymentDialog } from "./VoidPaymentDialog";
 
 interface StudentSubject {
   id: string;
@@ -38,6 +40,8 @@ interface Receipt {
   date: string;
   paymentMethod: string | null;
   description: string | null;
+  voidedAt?: number;
+  voidReason?: string;
 }
 
 interface Student {
@@ -139,6 +143,8 @@ export function StudentDetailContent({
           date: new Date(r.date).toISOString(),
           paymentMethod: r.paymentMethod ?? null,
           description: r.description ?? null,
+          voidedAt: r.voidedAt,
+          voidReason: r.voidReason,
         }));
 
       // ✅ Build student data matching the interface
@@ -190,10 +196,9 @@ export function StudentDetailContent({
     (total, ss) => total + ss.subject.price,
     0,
   );
-  const totalPaid = student.receipts.reduce(
-    (total, receipt) => total + receipt.amount,
-    0,
-  );
+  const totalPaid = student.receipts
+    .filter((r) => !r.voidedAt)
+    .reduce((total, receipt) => total + receipt.amount, 0);
 
   const content = (
     <>
@@ -214,15 +219,22 @@ export function StudentDetailContent({
               {new Date(student.createdAt).toLocaleDateString()}
             </p>
           </div>
-          <Button
-            asChild
-            size={isModal ? "sm" : "default"}
-            className="shrink-0"
-          >
-            <ModalLink href={`/admin/students/${student.id}/edit`}>
-              {t("editStudent")}
-            </ModalLink>
-          </Button>
+          <div className="flex items-center gap-2 shrink-0">
+            <EntityHistoryDialog
+              table="students"
+              recordId={student.id}
+              label={student.name}
+            />
+            <Button
+              asChild
+              size={isModal ? "sm" : "default"}
+              className="shrink-0"
+            >
+              <ModalLink href={`/admin/students/${student.id}/edit`}>
+                {t("editStudent")}
+              </ModalLink>
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -406,22 +418,45 @@ export function StudentDetailContent({
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {student.receipts.map((receipt) => (
-                    <div key={receipt.id} className="p-3 bg-muted rounded-md">
+                  {student.receipts.map((receipt) => {
+                    const isVoided = Boolean(receipt.voidedAt);
+                    return (
+                    <div
+                      key={receipt.id}
+                      className={`p-3 bg-muted rounded-md ${isVoided ? "opacity-60" : ""}`}
+                    >
                       <div className="flex justify-between items-start mb-2">
                         <div>
-                          <p className="text-sm font-semibold text-foreground">
+                          <p
+                            className={`text-sm font-semibold text-foreground ${
+                              isVoided ? "line-through text-muted-foreground" : ""
+                            }`}
+                          >
                             {receipt.amount.toFixed(2)} MAD
                           </p>
-                          <p className="text-xs text-muted-foreground">
+                          <p
+                            className={`text-xs text-muted-foreground ${
+                              isVoided ? "line-through" : ""
+                            }`}
+                          >
                             {receipt.receiptNumber}
                           </p>
                         </div>
-                        {receipt.paymentMethod && (
-                          <Badge variant="secondary">
-                            {receipt.paymentMethod}
-                          </Badge>
-                        )}
+                        <div className="flex items-center gap-1.5">
+                          {receipt.paymentMethod && (
+                            <Badge variant="secondary">
+                              {receipt.paymentMethod}
+                            </Badge>
+                          )}
+                          {!isVoided && (
+                            <VoidPaymentDialog
+                              receiptId={receipt.id}
+                              receiptNumber={receipt.receiptNumber}
+                              amount={receipt.amount}
+                              onVoided={fetchStudent}
+                            />
+                          )}
+                        </div>
                       </div>
                       <p className="text-xs text-muted-foreground">
                         {new Date(receipt.date).toLocaleDateString()}
@@ -431,8 +466,14 @@ export function StudentDetailContent({
                           {receipt.description}
                         </p>
                       )}
+                      {isVoided && receipt.voidReason && (
+                        <p className="text-xs text-destructive mt-1">
+                          {receipt.voidReason}
+                        </p>
+                      )}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </CardContent>

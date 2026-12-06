@@ -53,6 +53,9 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback, useMemo, useState } from "react";
 import AddStudentPaymentDialog from "./AddStudentPaymentDialog";
 import AddTeacherPaymentDialog from "./AddTeacherPaymentDialog";
+import ViewReceiptDialog from "./ViewReceiptDialog";
+import { VoidPaymentDialog } from "./VoidPaymentDialog";
+import { EntityHistoryDialog } from "./EntityHistoryDialog";
 import PageHeader from "./page-header";
 import { PaginationControls } from "@/components/ui/pagination-controls";
 
@@ -68,6 +71,8 @@ interface Receipt {
   studentId?: string;
   teacherId?: string;
   adminId?: string;
+  voidedAt?: number;
+  voidReason?: string;
   admin?: {
     id: string;
     name: string;
@@ -148,6 +153,8 @@ export default function AdminReceiptsTable() {
           studentId: receipt.studentId,
           teacherId: receipt.teacherId,
           adminId: receipt.adminId,
+          voidedAt: receipt.voidedAt,
+          voidReason: receipt.voidReason,
           admin: adminUser
             ? {
                 id: adminUser.id,
@@ -228,10 +235,10 @@ export default function AdminReceiptsTable() {
     currentPageReceipts * ITEMS_PER_PAGE,
   );
 
-  // Aggregated data for students and teachers
+  // Aggregated data for students and teachers (excluding voided receipts)
   const studentSummaryList = useMemo(() => {
     const aggregated = receipts
-      .filter((r) => r.type === "STUDENT_PAYMENT" && r.student)
+      .filter((r) => !r.voidedAt && r.type === "STUDENT_PAYMENT" && r.student)
       .reduce(
         (acc, r) => {
           const id = r.student!.id;
@@ -304,7 +311,7 @@ export default function AdminReceiptsTable() {
 
   const teacherSummaryList = useMemo(() => {
     const aggregated = receipts
-      .filter((r) => r.type === "TEACHER_PAYMENT" && r.teacher)
+      .filter((r) => !r.voidedAt && r.type === "TEACHER_PAYMENT" && r.teacher)
       .reduce(
         (acc, r) => {
           const id = r.teacher!.id;
@@ -360,9 +367,14 @@ export default function AdminReceiptsTable() {
     currentPageTeachers * ITEMS_PER_PAGE,
   );
 
-  // Calculate stats
-  const studentPayments = receipts.filter((r) => r.type === "STUDENT_PAYMENT");
-  const teacherPayments = receipts.filter((r) => r.type === "TEACHER_PAYMENT");
+  // Calculate stats (exclude voided receipts)
+  const nonVoidedReceipts = receipts.filter((r) => !r.voidedAt);
+  const studentPayments = nonVoidedReceipts.filter(
+    (r) => r.type === "STUDENT_PAYMENT",
+  );
+  const teacherPayments = nonVoidedReceipts.filter(
+    (r) => r.type === "TEACHER_PAYMENT",
+  );
   const totalIncome = studentPayments.reduce((sum, r) => sum + r.amount, 0);
   const totalExpense = teacherPayments.reduce((sum, r) => sum + r.amount, 0);
   const netAmount = totalIncome - totalExpense;
@@ -408,7 +420,7 @@ export default function AdminReceiptsTable() {
             <ReceiptIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{receipts.length}</div>
+            <div className="text-2xl font-bold">{nonVoidedReceipts.length}</div>
           </CardContent>
         </Card>
 
@@ -577,76 +589,118 @@ export default function AdminReceiptsTable() {
                         <TableHead>{t("amount")}</TableHead>
                         <TableHead>{t("method")}</TableHead>
                         <TableHead>{t("date")}</TableHead>
+                        <TableHead className="text-end">{t("actions")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {paginatedReceipts.map((receipt) => (
-                        <TableRow key={receipt.id}>
-                          <TableCell>
-                            <div className="font-medium">
-                              {receipt.admin?.name || "-"}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-medium">
-                              {receipt.receiptNumber}
-                            </div>
-                            {receipt.description && (
-                              <div className="text-xs text-muted-foreground truncate max-w-[200px]">
-                                {receipt.description}
+                      {paginatedReceipts.map((receipt) => {
+                        const isVoided = Boolean(receipt.voidedAt);
+                        return (
+                          <TableRow
+                            key={receipt.id}
+                            className={isVoided ? "opacity-60" : ""}
+                          >
+                            <TableCell>
+                              <div className="font-medium">
+                                {receipt.admin?.name || "-"}
                               </div>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant={
-                                receipt.type === "STUDENT_PAYMENT"
-                                  ? "default"
-                                  : "secondary"
-                              }
-                            >
-                              {receipt.type === "STUDENT_PAYMENT"
-                                ? t("income")
-                                : t("expense")}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-medium">
-                              {receipt.student?.name ||
-                                receipt.teacher?.name ||
-                                "-"}
-                            </div>
-                            {receipt.student?.grade && (
-                              <div className="text-xs text-muted-foreground">
-                                {receipt.student.grade}
+                            </TableCell>
+                            <TableCell>
+                              <div
+                                className={`font-medium ${isVoided ? "line-through" : ""}`}
+                              >
+                                {receipt.receiptNumber}
                               </div>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <div
-                              className={`font-semibold ${
-                                receipt.type === "STUDENT_PAYMENT"
-                                  ? "text-green-600"
-                                  : "text-orange-600"
-                              }`}
-                            >
-                              MAD {receipt.amount.toFixed(2)}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            {receipt.paymentMethod ? (
-                              <Badge variant="outline">
-                                {receipt.paymentMethod}
+                              {receipt.description && (
+                                <div className="text-xs text-muted-foreground truncate max-w-[200px]">
+                                  {receipt.description}
+                                </div>
+                              )}
+                              {isVoided && (
+                                <div className="mt-1 flex flex-wrap items-center gap-1">
+                                  <Badge variant="destructive" className="text-[10px]">
+                                    {t("voidedBadge")}
+                                  </Badge>
+                                  {receipt.voidReason && (
+                                    <span className="text-[11px] text-destructive">
+                                      {receipt.voidReason}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              <Badge
+                                variant={
+                                  receipt.type === "STUDENT_PAYMENT"
+                                    ? "default"
+                                    : "secondary"
+                                }
+                              >
+                                {receipt.type === "STUDENT_PAYMENT"
+                                  ? t("income")
+                                  : t("expense")}
                               </Badge>
-                            ) : (
-                              "-"
-                            )}
-                          </TableCell>
-                          <TableCell className="text-sm text-muted-foreground">
-                            {new Date(receipt.date).toLocaleDateString()}
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                            </TableCell>
+                            <TableCell>
+                              <div
+                                className={`font-medium ${isVoided ? "line-through" : ""}`}
+                              >
+                                {receipt.student?.name ||
+                                  receipt.teacher?.name ||
+                                  "-"}
+                              </div>
+                              {receipt.student?.grade && (
+                                <div className="text-xs text-muted-foreground">
+                                  {receipt.student.grade}
+                                </div>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              <div
+                                className={`font-semibold ${
+                                  isVoided
+                                    ? "line-through text-muted-foreground"
+                                    : receipt.type === "STUDENT_PAYMENT"
+                                      ? "text-green-600"
+                                      : "text-orange-600"
+                                }`}
+                              >
+                                MAD {receipt.amount.toFixed(2)}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {receipt.paymentMethod ? (
+                                <Badge variant="outline">
+                                  {receipt.paymentMethod}
+                                </Badge>
+                              ) : (
+                                "-"
+                              )}
+                            </TableCell>
+                            <TableCell className="text-sm text-muted-foreground">
+                              {new Date(receipt.date).toLocaleDateString()}
+                            </TableCell>
+                            <TableCell className="text-end">
+                              <div className="flex items-center justify-end gap-1">
+                                <ViewReceiptDialog receiptId={receipt.id} />
+                                <EntityHistoryDialog
+                                  table="receipts"
+                                  recordId={receipt.id}
+                                  label={`#${receipt.receiptNumber}`}
+                                />
+                                {!isVoided && (
+                                  <VoidPaymentDialog
+                                    receiptId={receipt.id}
+                                    receiptNumber={receipt.receiptNumber}
+                                    amount={receipt.amount}
+                                  />
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
                     </TableBody>
                   </Table>
                 </div>

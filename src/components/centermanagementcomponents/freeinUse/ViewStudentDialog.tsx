@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { Eye, Loader2, Mail, Phone, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EntityHistoryDialog } from "./EntityHistoryDialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +46,8 @@ interface Receipt {
   amount: number;
   date: string;
   paymentMethod: string | null;
+  voidedAt?: number;
+  voidReason?: string;
 }
 
 interface Student {
@@ -134,6 +137,8 @@ export default function ViewStudentDialog({
           amount: r.amount,
           date: new Date(r.createdAt).toLocaleDateString(),
           paymentMethod: r.paymentMethod ?? null,
+          voidedAt: r.voidedAt,
+          voidReason: r.voidReason,
         }));
 
       setStudent({
@@ -192,7 +197,7 @@ export default function ViewStudentDialog({
                       {student.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  <div>
+                  <div className="flex-1">
                     <span>{student.name}</span>
                     {student.grade && (
                       <Badge variant="outline" className="ml-2">
@@ -200,6 +205,11 @@ export default function ViewStudentDialog({
                       </Badge>
                     )}
                   </div>
+                  <EntityHistoryDialog
+                    table="students"
+                    recordId={student.id}
+                    label={student.name}
+                  />
                 </>
               )}
             </DialogTitle>
@@ -312,24 +322,35 @@ export default function ViewStudentDialog({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 max-h-60 overflow-y-auto pr-2">
-                    {student.receipts.map((receipt) => (
+                    {student.receipts.map((receipt) => {
+                      const isVoided = Boolean(receipt.voidedAt);
+                      return (
                       <div
                         key={receipt.id}
-                        className="flex justify-between items-center text-sm border-b pb-2 last:border-0"
+                        className={`flex justify-between items-center text-sm border-b pb-2 last:border-0 ${isVoided ? "opacity-60" : ""}`}
                       >
                         <div>
-                          <p className="font-medium">
+                          <p className={`font-medium ${isVoided ? "line-through" : ""}`}>
                             #{receipt.receiptNumber}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             {receipt.date}
                           </p>
+                          {isVoided && receipt.voidReason && (
+                            <p className="text-[11px] text-destructive">
+                              {receipt.voidReason}
+                            </p>
+                          )}
                         </div>
-                        <Badge variant="outline">
+                        <Badge
+                          variant={isVoided ? "destructive" : "outline"}
+                          className={isVoided ? "line-through" : ""}
+                        >
                           MAD {receipt.amount.toFixed(2)}
                         </Badge>
                       </div>
-                    ))}
+                      );
+                    })}
                   </CardContent>
                 </Card>
               )}

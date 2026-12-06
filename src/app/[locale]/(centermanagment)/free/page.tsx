@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Database,
+  HelpCircle,
   History,
   Home,
   Loader2,
@@ -49,6 +50,7 @@ export default function FreeVersionIntro() {
   const isRtl = locale === "ar";
   const t = useTranslations("freeIntro");
   const tMarketing = useTranslations("marketing");
+  const tAdmin = useTranslations("AdminLayout");
   const [isSeedingDemo, setIsSeedingDemo] = useState(false);
   const [showOverwriteConfirm, setShowOverwriteConfirm] = useState(false);
 
@@ -237,7 +239,18 @@ export default function FreeVersionIntro() {
                     </Dialog>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-center gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-medium">
+                  <Button
+                    asChild
+                    variant="ghost"
+                    className="mt-2.5 w-full h-10 rounded-xl gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-semibold text-xs sm:text-sm"
+                  >
+                    <Link href="/how-it-works">
+                      <HelpCircle size={16} className="text-blue-500 shrink-0" />
+                      <span>{tAdmin("howItWorks")}</span>
+                    </Link>
+                  </Button>
+
+                  <div className="mt-4 flex items-center justify-center gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-medium">
                     <Star size={14} className="fill-current shrink-0" />
                     <span>{t("bookmarkInfo")}</span>
                   </div>

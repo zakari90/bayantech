@@ -370,7 +370,7 @@
     "welcome_data_local": "Data is saved locally. We do not collect your data.",
     "welcome_dont_clear_cache": "Important: Do not clear your browser cache/site data to avoid losing progress.",
     "welcome_works_offline": "Works 100% offline once the application is fully cached in your browser.",
-    "welcome_auto_backup": "Monthly Auto-Backups: Your data is automatically saved to your device every month.",
+    "welcome_auto_backup": "Backup reminders and one-click JSON export. Keep a copy on a USB drive or cloud folder.",
     "welcome_add_favorites": "Add this link to favorites / bookmarks for easy access.",
     "welcome_confirm_btn": "Accept",
     "welcome_cancel_btn": "Refuse",
@@ -482,7 +482,9 @@
     "noManagers": "No managers yet",
     "centers": "centers",
     "students": "students",
-    "teachers": "teachers"
+    "teachers": "teachers",
+    "actions": "Actions",
+    "voidedBadge": "Voided"
   },
   "systemActivityLog": {
     "title": "System Activity",
@@ -669,7 +671,9 @@
     "partial": "Partial",
     "unpaid": "Unpaid",
     "students": "students",
-    "teachers": "teachers"
+    "teachers": "teachers",
+    "actions": "Actions",
+    "voidedBadge": "Voided"
   },
   "TeacherScheduleView": {
     "title": "Teacher Schedules",
@@ -971,7 +975,8 @@
     "computerGenerated": "This is a computer-generated receipt and is valid without signature.",
     "forQueries": "For queries, contact:",
     "na": "N/A",
-    "viewDetails": "View Details"
+    "viewDetails": "View Details",
+    "voidedBadge": "Voided"
   },
   "CreateStudentPaymentForm": {
     "hours": "hours",
@@ -1261,7 +1266,13 @@
     "receipts": "Receipts",
     "schedule": "Schedule",
     "attendance": "Attendance",
-    "database": "Database"
+    "database": "Database",
+    "trash": "Trash",
+    "more": "More",
+    "moreTitle": "Menu & Tools",
+    "moreDescription": "Quick access to backups, trash restore, and schedule",
+    "offlinePwa": "Offline PWA",
+    "howItWorks": "How It Works"
   },
   "TeachersTable": {
     "title": "Teachers",
@@ -1547,7 +1558,8 @@
     "printReceipt": "Print Receipt",
     "viewStudent": "View Student",
     "totalAmountLabel": "Total Amount",
-    "na": "N/A"
+    "na": "N/A",
+    "voidedBadge": "Voided"
   },
   "CreateStudentForm": {
     "next": "Next",
@@ -1634,7 +1646,8 @@
     "date": "Date",
     "actions": "Actions",
     "income": "Income",
-    "expense": "Expense"
+    "expense": "Expense",
+    "voidedBadge": "Voided"
   },
   "TimetableOverview": {
     "title": "Schedule Overview",
@@ -1976,9 +1989,9 @@
       "loading": "Exporting..."
     },
     "autoSave": {
-      "lastSaved": "Last auto-save: {date}",
-      "neverSaved": "No auto-save yet",
-      "savedToast": "Monthly backup saved automatically"
+      "lastSaved": "Last backup: {date}",
+      "neverSaved": "No backup yet",
+      "savedToast": "Database backup exported"
     },
     "importButton": {
       "default": "Import Data",
@@ -2032,7 +2045,8 @@
       "teacherSubjects": "Teacher Subjects",
       "studentSubjects": "Student Subjects",
       "pushSubscriptions": "Push Subscriptions",
-      "centers": "Centers"
+      "centers": "Centers",
+      "changeLog": "Change Log"
     },
     "columns": {
       "id": "ID",
@@ -2386,8 +2400,8 @@
     "feature1Desc": "All your data stays exclusively on this device. Nothing leaves your browser.",
     "feature2Title": "No Internet Needed",
     "feature2Desc": "After the initial page caching, the entire app works 100% offline.",
-    "feature3Title": "Monthly Auto Backup",
-    "feature3Desc": "Automatically save your database to your device on the 1st of every month at 12:00.",
+    "feature3Title": "Backup Reminders & Export",
+    "feature3Desc": "Backup reminders and one-click JSON export. Keep a copy on a USB drive or cloud folder.",
     "btn": "Go to Login",
     "demoBtn": "Try Demo (Sample Data)",
     "demoLoading": "Loading demo...",
@@ -2600,5 +2614,319 @@
     "privacy": "Privacy Policy",
     "legal": "Legal",
     "managePreferences": "Tracking Preferences"
+  },
+  "storagePersist": {
+    "title": "Temporary Browser Storage",
+    "warning": "Your browser may delete this app's data when storage is low. Export a backup regularly, and install or bookmark the app to improve protection.",
+    "dismiss": "Dismiss"
+  },
+  "backupReminder": {
+    "lastBackup": "Last backup: {date}",
+    "noBackupYet": "No backup saved yet.",
+    "overdueTitle": "Backup recommended",
+    "overdue": "Last backup was {days} days ago. Back up now to protect your records.",
+    "neverTitle": "No backup found",
+    "never": "You have never backed up. If this browser's data is cleared, everything is lost.",
+    "backupNow": "Back up now",
+    "backingUp": "Backing up...",
+    "backupSuccess": "Backup downloaded successfully.",
+    "backupError": "Failed to export backup.",
+    "dismiss": "Dismiss for 24 hours",
+    "tip": "Move the downloaded file to a USB drive or Google Drive folder, not only Downloads."
+  },
+  "voidPayment": {
+    "trigger": "Void",
+    "title": "Void Payment",
+    "warning": "Voiding marks this payment as invalid and removes it from balances and totals, while keeping the record for audit history. This cannot be undone.",
+    "reasonLabel": "Reason for voiding",
+    "reasonPlaceholder": "Explain why this payment is being voided (minimum 3 characters)...",
+    "minLengthError": "Please enter at least 3 characters.",
+    "cancel": "Cancel",
+    "confirm": "Confirm Void",
+    "success": "Payment voided successfully.",
+    "error": "Failed to void payment."
+  },
+  "auditHistory": {
+    "historyButton": "History",
+    "title": "Change History",
+    "empty": "No history recorded yet.",
+    "actor": "By",
+    "reason": "Reason",
+    "noFieldChanges": "No field differences recorded.",
+    "ops": {
+      "create": "Created",
+      "update": "Updated",
+      "delete": "Deleted",
+      "restore": "Restored",
+      "void": "Voided",
+      "purge": "Purged"
+    }
+  },
+  "trashPage": {
+    "title": "Trash & Restore",
+    "subtitle": "Restore deleted items or permanently remove them",
+    "empty": "No deleted items in this table.",
+    "deletedOn": "Deleted on",
+    "reason": "Reason",
+    "restore": "Restore",
+    "deletePermanently": "Delete permanently",
+    "deleteKeyword": "DELETE",
+    "purgeTitle": "Permanently Delete Record?",
+    "purgeDescription": "This will permanently erase the record from local storage and cannot be restored. Type {word} to confirm.",
+    "cancel": "Cancel",
+    "restoreSuccess": "Record restored successfully.",
+    "restoreError": "Failed to restore record.",
+    "purgeSuccess": "Record permanently deleted.",
+    "purgeError": "Failed to permanently delete record.",
+    "tables": {
+      "students": "Students",
+      "teachers": "Teachers",
+      "subjects": "Subjects",
+      "schedules": "Schedules",
+      "timetables": "Timetable",
+      "sessions": "Attendance Sessions",
+      "records": "Attendance Records"
+    }
+  },
+  "safeImport": {
+    "dialogTitle": "Analyze & Import Backup",
+    "dialogDescription": "Review the backup contents before making changes.",
+    "invalidFileTitle": "Cannot import this file",
+    "detectedFormat": "Detected format",
+    "formatV1": "Versioned Backup (v1)",
+    "formatLegacy": "Legacy Format (converted from v0)",
+    "colTable": "Table",
+    "colInFile": "In file",
+    "colInApp": "Currently in app",
+    "chooseMode": "Choose import mode",
+    "mergeTitle": "Merge",
+    "mergeDesc": "Add missing items and update only records newer than existing ones. Never deletes anything.",
+    "replaceTitle": "Replace",
+    "replaceDesc": "Clear current tables and restore exact contents from the backup file.",
+    "safetyCopyNotice": "Before applying changes, an automatic safety copy will be saved locally and downloaded as before-import-*.json.",
+    "cancel": "Cancel",
+    "confirmImport": "Confirm Import",
+    "importing": "Importing...",
+    "summaryTitle": "Import completed",
+    "importSuccess": "Import finished: {added} added, {replaced} replaced, {skipped} skipped.",
+    "importFailed": "Import failed. No changes were applied.",
+    "undoImport": "Undo import",
+    "undoSuccess": "Reverted to pre-import safety copy.",
+    "undoError": "Failed to restore safety copy.",
+    "dismiss": "Dismiss"
+  },
+  "folderBackup": {
+    "title": "Automatic Backup Folder",
+    "unsupported": "Automatic folder backup needs Chrome or Edge on a computer. Use Export and the backup reminder instead.",
+    "noneHint": "Choose a folder on a USB drive or a cloud folder (Google Drive, OneDrive, Dropbox). On the same computer disk it won't protect you if the disk fails.",
+    "chooseFolder": "Choose backup folder",
+    "needsPermissionTitle": "Click to resume automatic backup to {name}",
+    "needsPermissionHint": "Browsers ask again after restart; this is normal.",
+    "resume": "Resume",
+    "readyStatus": "Backing up to {name} - last: {time}",
+    "neverBackedUp": "not yet",
+    "backupNow": "Back up now",
+    "changeFolder": "Change folder",
+    "turnOff": "Turn off",
+    "writeFailedTitle": "Folder backup error",
+    "writeFailed": "Backup failed. Check that your USB drive or folder is available.",
+    "tryAgain": "Try again",
+    "privacyNote": "Backup files are not encrypted. Keep the folder private.",
+    "folderConnected": "Backup folder \"{name}\" connected.",
+    "resumedSuccess": "Folder backup resumed.",
+    "turnedOff": "Folder backup turned off.",
+    "pickerRestrictedError": "Chrome blocked access to this root folder (such as Desktop or Documents). Please pick or create a subfolder inside it."
+  },
+  "CenterHowItWorks": {
+    "badge": "Local-First Storage & Backup Guide",
+    "title": "How Your Data Is Saved & Protected",
+    "subtitle": "Free Center Management runs 100% offline inside your browser — no external server stores your students, payments, or schedules. Here is how browser storage, file export, folder sync, and recovery keep everything safe.",
+    "backToIntro": "Center Home",
+    "openDashboard": "Open Dashboard",
+    "openDatabase": "Manage Backups",
+    "deviceStatusTitle": "Live Status on This Device",
+    "deviceStatusSubtitle": "Real-time snapshot of your current browser protection and latest backup",
+    "status": {
+      "network": "Connection",
+      "online": "Online (Pages cached for offline)",
+      "offline": "Offline Mode Active",
+      "persist": "Browser Eviction Protection",
+      "persistOk": "Protected (Persistent Storage Granted)",
+      "persistWarn": "Not Guaranteed (Export backups regularly)",
+      "persistUnsupported": "Browser Unsupported (Export regularly)",
+      "persistChecking": "Checking...",
+      "lastBackup": "Last Exported Backup",
+      "neverBackedUp": "No backup saved yet",
+      "folderSync": "Automatic Folder Sync",
+      "folderReady": "Connected ({name})",
+      "folderNeedsPerm": "Needs Permission ({name})",
+      "folderNone": "Not configured",
+      "folderUnsupported": "Desktop Chrome/Edge only"
+    },
+    "stepsHeading": "How the 4 Protection Layers Work Together",
+    "steps": {
+      "step1": {
+        "shortTitle": "1. Browser Cache",
+        "title": "Browser Storage & Offline PWA Cache",
+        "tag": "Always-On Local Database",
+        "description": "Every change you make (students, teachers, classes, receipts, schedules, attendance) saves instantly into IndexedDB inside your browser, while Service Worker caches the app pages so it works without internet.",
+        "points": [
+          "Stores Center data in IndexedDB (freecenterdb) and Schedule/Attendance data (freeSchedule) right on this device.",
+          "Requests Persistent Storage (navigator.storage.persist) so your browser avoids silently clearing data when disk space runs low.",
+          "CacheStatus badges show whether pages are cached for offline use.",
+          "Important: Clearing browser site data, using Incognito mode, or losing the computer removes browser storage unless you keep file backups."
+        ],
+        "calloutTitle": "Safe Habit",
+        "calloutText": "Bookmark or install the app as a PWA, and never clear site cookies/storage for this site without exporting first."
+      },
+      "step2": {
+        "shortTitle": "2. Save to File",
+        "title": "Exporting Backups to [center-name]-[year].json",
+        "tag": "Portable JSON Snapshot",
+        "description": "Clicking Export All Data packages all tables — including soft-deleted items, voided receipts, and change history (excluding passwords and login accounts) — into a single clean JSON file.",
+        "points": [
+          "Uses a clean filename based on your center name and year: [center-name]-[year].json (and [center-name]-schedule-[year].json for schedules).",
+          "On Chrome or Edge desktop, choosing a save location once lets future clicks overwrite that exact same file in place — no messy (1), (2) duplicates.",
+          "On mobile, Safari, or Firefox, exporting falls back to downloading the JSON file through your browser.",
+          "If 7 days pass without a backup, a reminder banner alerts you with a one-click Back up now button."
+        ],
+        "calloutTitle": "Where to Keep It",
+        "calloutText": "Save your exported JSON file on a USB flash drive or inside a Google Drive / OneDrive folder — not only in Downloads."
+      },
+      "step3": {
+        "shortTitle": "3. Backup Folder",
+        "title": "Automatic Backup Folder Sync (Desktop)",
+        "tag": "Zero-Effort Sync",
+        "description": "On Chromium desktop browsers (Chrome / Edge), pick a backup folder once on a USB drive or cloud-synced directory. Shortly after any data edit, the app silently writes updated backups there.",
+        "points": [
+          "Writes center-backup-latest.json plus daily snapshots (30 days kept) and rolling versioned snapshots (20 kept).",
+          "Verifies every file size immediately after writing so partial or failed writes are caught.",
+          "Because Chrome resets folder permissions after browser restarts, a one-click Resume prompt lets you re-authorize in seconds.",
+          "Cloud-synced folders (Google Drive, OneDrive, Dropbox) automatically mirror your backups off the computer."
+        ],
+        "calloutTitle": "Security Note",
+        "calloutText": "Backup JSON files are not encrypted — keep your backup folder private and access-controlled."
+      },
+      "step4": {
+        "shortTitle": "4. Restore & Audit",
+        "title": "Safe Import, Trash, Voiding & Change History",
+        "tag": "Mistake & Dispute Protection",
+        "description": "Built-in safeguards make accidental edits or deletions reversible and keep every financial receipt accountable.",
+        "points": [
+          "Safe Import previews row counts per table before applying anything, accepts both new v1 and legacy backup files, creates an automatic safety snapshot first, and lets you Undo the last import.",
+          "Deleting students, teachers, or classes moves them to Trash for recovery or permanent purge instead of erasing immediately.",
+          "Receipts and payments cannot be deleted — they can only be voided with a mandatory reason, staying visible struck-through and excluded from totals.",
+          "A History button on students, teachers, and payments shows who changed what and when."
+        ],
+        "calloutTitle": "Moving to a New Device?",
+        "calloutText": "Open Database -> Export All Data on the old computer, copy the JSON file to the new computer, and click Import Data."
+      }
+    },
+    "comparisonTitle": "Quick Comparison: Where Should You Rely?",
+    "comparison": {
+      "colMethod": "Storage Layer",
+      "colOffline": "Works Offline",
+      "colClearData": "Survives Clearing Browser Data",
+      "colDeviceLoss": "Survives PC / Phone Loss",
+      "colBestFor": "Best For",
+      "row1Method": "Browser Cache + IndexedDB",
+      "row1Best": "Fast daily work without internet",
+      "row2Method": "Export to JSON File",
+      "row2Best": "Weekly portable copies & moving devices",
+      "row3Method": "Auto Backup Folder (USB / Cloud)",
+      "row3Best": "Hands-free protection on desktop",
+      "yes": "Yes",
+      "no": "No",
+      "depends": "Yes, if saved on USB or Cloud"
+    },
+    "ctaTitle": "Ready to check your backup setup?",
+    "ctaSubtitle": "Open Database Management to export your [center-name]-[year].json file, connect a backup folder, or test restoring a backup."
+  },
+  "ScheduleHowItWorks": {
+    "badge": "Schedule & Attendance Guide",
+    "title": "How Schedule & Attendance Works",
+    "subtitle": "Manage weekly timetables, morning/evening attendance registers, and offline backups directly in your browser — with zero server dependency.",
+    "backToSchedule": "Open Schedule",
+    "openCenterGuide": "Center Storage Guide",
+    "deviceStatusTitle": "Live Status on This Device",
+    "deviceStatusSubtitle": "Current offline readiness, browser protection, and backup status",
+    "status": {
+      "network": "Connection",
+      "online": "Online (Schedule cached offline)",
+      "offline": "Offline Mode Active",
+      "persist": "Browser Eviction Protection",
+      "persistOk": "Protected (Persistent Storage Granted)",
+      "persistWarn": "Not Guaranteed (Back up regularly)",
+      "persistUnsupported": "Browser Unsupported (Back up regularly)",
+      "persistChecking": "Checking...",
+      "lastBackup": "Last Combined Backup",
+      "neverBackedUp": "No backup saved yet",
+      "folderSync": "Automatic Folder Sync",
+      "folderReady": "Connected ({name})",
+      "folderNeedsPerm": "Needs Permission ({name})",
+      "folderNone": "Not configured",
+      "folderUnsupported": "Desktop Chrome/Edge only"
+    },
+    "stepsHeading": "4 Steps of the Schedule & Attendance Workflow",
+    "steps": {
+      "step1": {
+        "shortTitle": "1. Weekly Timetable",
+        "title": "Build Your Weekly Timetable",
+        "tag": "Local Timetable (freeSchedule)",
+        "description": "Create recurring weekly class or shift slots with day, start time, end time, and label — stored locally in IndexedDB.",
+        "points": [
+          "Add time slots by day, start/end time, and group/class name.",
+          "Edit or remove slots anytime; removals use soft delete instead of erasing history.",
+          "Try Demo Data in one click to explore a pre-filled timetable before adding your own.",
+          "Works completely offline once cached by the Service Worker."
+        ],
+        "calloutTitle": "Tip",
+        "calloutText": "Use clear slot names so teachers and attendance registers stay easy to match."
+      },
+      "step2": {
+        "shortTitle": "2. Attendance Register",
+        "title": "Track Morning & Evening Attendance",
+        "tag": "Sessions & Members",
+        "description": "Open the Attendance Register tab to link sessions to timetable slots, manage registered members, and record morning/evening status and remarks.",
+        "points": [
+          "Link a session directly to a timetable slot or create standalone sessions by date and shift (morning / evening).",
+          "Maintain member lists (registerMembers) per schedule with external IDs and names.",
+          "Record morning, evening, overall status, and remarks per member.",
+          "Switch seamlessly between Schedule Management and Attendance Register tabs."
+        ],
+        "calloutTitle": "Fast Start",
+        "calloutText": "Each session saves automatically to your browser as you mark attendance — no manual Save button required."
+      },
+      "step3": {
+        "shortTitle": "3. File & Folder Backup",
+        "title": "Combined Backups & Automatic Folder Sync",
+        "tag": "Safe Offline Copies",
+        "description": "Protect your timetables and attendance sheets with combined file exports and optional automatic folder sync.",
+        "points": [
+          "Back up now creates both [center-name]-[year].json and [center-name]-schedule-[year].json.",
+          "All 4 schedule tables (timetables, sessions, records, registerMembers) are included in the JSON backup.",
+          "On Chrome or Edge desktop, connect a USB or cloud-synced folder (Google Drive / OneDrive) for automatic saves.",
+          "A 7-day backup reminder banner alerts you whenever a fresh backup is overdue."
+        ],
+        "calloutTitle": "Protect Against PC Loss",
+        "calloutText": "Clearing browser site data erases local IndexedDB storage — keep your backup file on a USB drive or cloud folder."
+      },
+      "step4": {
+        "shortTitle": "4. Restore & Reuse",
+        "title": "Soft Deletes & Moving to Another Device",
+        "tag": "Recovery Ready",
+        "description": "Built-in soft delete and versioned JSON backups keep your schedule and attendance data portable and recoverable.",
+        "points": [
+          "Deleted timetable slots, sessions, and records keep soft-delete markers rather than vanishing silently.",
+          "Versioned backups (schemaVersion 1) validate cleanly before restoring.",
+          "Moving computers? Export your backup, copy the JSON files, and import them on the new device.",
+          "Works alongside Free Center Management without mixing sensitive user passwords."
+        ],
+        "calloutTitle": "Need Full Center Data Guide?",
+        "calloutText": "Check the Center Storage Guide for details on Safe Import, Trash restore, and Audit History."
+      }
+    },
+    "ctaTitle": "Ready to manage your timetable and attendance?",
+    "ctaSubtitle": "Return to the Schedule & Attendance workspace to add slots, mark attendance, or configure your backup folder."
   }
 }

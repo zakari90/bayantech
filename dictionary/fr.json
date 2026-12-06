@@ -527,7 +527,9 @@
     "partial": "Partiel",
     "unpaid": "Non payé",
     "students": "Élèves",
-    "teachers": "Enseignants"
+    "teachers": "Enseignants",
+    "actions": "Actions",
+    "voidedBadge": "Annulé"
   },
   "TeacherScheduleView": {
     "title": "Horaires des enseignants",
@@ -829,7 +831,8 @@
     "computerGenerated": "Ceci est un reçu généré par ordinateur et est valide sans signature",
     "forQueries": "Pour des questions, veuillez contacter:",
     "na": "S/O",
-    "viewDetails": "Voir les détails"
+    "viewDetails": "Voir les détails",
+    "voidedBadge": "Annulé"
   },
   "CreateStudentPaymentForm": {
     "hours": "heures",
@@ -1118,7 +1121,13 @@
     "receipts": "Reçus",
     "schedule": "Calendrier",
     "attendance": "Présence",
-    "database": "Base de données"
+    "database": "Base de données",
+    "trash": "Corbeille",
+    "more": "Plus",
+    "moreTitle": "Menu & Outils",
+    "moreDescription": "Accès rapide aux sauvegardes, corbeille et emploi du temps",
+    "offlinePwa": "Hors ligne",
+    "howItWorks": "Comment ça marche"
   },
   "TeachersTable": {
     "title": "Enseignants",
@@ -1401,7 +1410,8 @@
     "printReceipt": "Imprimer le reçu",
     "viewStudent": "Voir l'élève",
     "totalAmountLabel": "Montant total",
-    "na": "S/O"
+    "na": "S/O",
+    "voidedBadge": "Annulé"
   },
   "CreateStudentForm": {
     "next": "Suivant",
@@ -1488,7 +1498,8 @@
     "date": "Date",
     "actions": "Actions",
     "income": "Revenu",
-    "expense": "Dépense"
+    "expense": "Dépense",
+    "voidedBadge": "Annulé"
   },
   "TimetableOverview": {
     "title": "Aperçu de l'emploi du temps",
@@ -1866,9 +1877,9 @@
       "loading": "Exportation..."
     },
     "autoSave": {
-      "lastSaved": "Dernière sauvegarde automatique : {date}",
-      "neverSaved": "Aucune sauvegarde automatique pour l'instant",
-      "savedToast": "Sauvegarde mensuelle effectuée automatiquement"
+      "lastSaved": "Dernière sauvegarde : {date}",
+      "neverSaved": "Aucune sauvegarde pour l'instant",
+      "savedToast": "Sauvegarde de la base de données exportée"
     },
     "importButton": {
       "default": "Importer des données",
@@ -1922,7 +1933,8 @@
       "teacherSubjects": "Matières Enseignants",
       "studentSubjects": "Matières Élèves",
       "pushSubscriptions": "Abonnements Push",
-      "centers": "Centres"
+      "centers": "Centres",
+      "changeLog": "Journal des modifications"
     },
     "columns": {
       "id": "ID",
@@ -2175,7 +2187,7 @@
     "welcome_data_local": "Vos données sont enregistrées localement. Nous ne collectons pas vos données.",
     "welcome_dont_clear_cache": "Important : ne videz pas le cache de votre navigateur pour éviter de perdre votre progression.",
     "welcome_works_offline": "Fonctionne à 100 % hors ligne une fois l'application entièrement mise en cache dans votre navigateur.",
-    "welcome_auto_backup": "Sauvegardes automatiques mensuelles : vos données sont automatiquement enregistrées sur votre appareil chaque mois.",
+    "welcome_auto_backup": "Rappels de sauvegarde et exportation JSON en un clic. Conservez une copie sur clé USB ou dossier cloud.",
     "welcome_add_favorites": "Ajoutez ce lien à vos favoris pour un accès facile.",
     "welcome_confirm_btn": "Accepter",
     "welcome_cancel_btn": "Refuser",
@@ -2358,8 +2370,8 @@
     "feature1Desc": "Toutes vos données restent exclusivement sur cet appareil. Rien ne quitte votre navigateur.",
     "feature2Title": "Pas d'Internet Requis",
     "feature2Desc": "Après la mise en cache initiale de la page, toute l'application fonctionne à 100 % hors ligne.",
-    "feature3Title": "Sauvegarde Auto Mensuelle",
-    "feature3Desc": "Sauvegardez automatiquement votre base de données sur votre appareil le 1er de chaque mois à 12h00.",
+    "feature3Title": "Rappels de Sauvegarde & Export",
+    "feature3Desc": "Rappels de sauvegarde et exportation JSON en un clic. Conservez une copie sur clé USB ou dossier cloud.",
     "btn": "Aller à la connexion",
     "demoBtn": "Essayer la démo (données d'exemple)",
     "demoLoading": "Chargement...",
@@ -2572,5 +2584,319 @@
     "privacy": "Confidentialité",
     "legal": "Mentions Légales",
     "managePreferences": "Préférences de suivi"
+  },
+  "storagePersist": {
+    "title": "Stockage navigateur temporaire",
+    "warning": "Votre navigateur peut supprimer les données de cette application lorsque l'espace de stockage est faible. Exportez régulièrement une sauvegarde et installez ou ajoutez l'application aux favoris pour renforcer la protection.",
+    "dismiss": "Fermer"
+  },
+  "backupReminder": {
+    "lastBackup": "Dernière sauvegarde : {date}",
+    "noBackupYet": "Aucune sauvegarde enregistrée pour l'instant.",
+    "overdueTitle": "Sauvegarde recommandée",
+    "overdue": "La dernière sauvegarde date d'il y a {days} jours. Sauvegardez maintenant pour protéger vos dossiers.",
+    "neverTitle": "Aucune sauvegarde trouvée",
+    "never": "Vous n'avez jamais effectué de sauvegarde. Si les données de ce navigateur sont effacées, tout sera perdu.",
+    "backupNow": "Sauvegarder maintenant",
+    "backingUp": "Sauvegarde en cours...",
+    "backupSuccess": "Sauvegarde téléchargée avec succès.",
+    "backupError": "Échec de l'exportation de la sauvegarde.",
+    "dismiss": "Masquer pendant 24 heures",
+    "tip": "Déplacez le fichier téléchargé vers une clé USB ou un dossier Google Drive, pas seulement dans Téléchargements."
+  },
+  "voidPayment": {
+    "trigger": "Annuler",
+    "title": "Annuler le paiement",
+    "warning": "L'annulation marque ce paiement comme invalide et le retire des soldes et totaux tout en conservant l'historique d'audit. Cette action est irréversible.",
+    "reasonLabel": "Raison de l'annulation",
+    "reasonPlaceholder": "Expliquez pourquoi ce paiement est annulé (3 caractères minimum)...",
+    "minLengthError": "Veuillez saisir au moins 3 caractères.",
+    "cancel": "Annuler",
+    "confirm": "Confirmer l'annulation",
+    "success": "Paiement annulé avec succès.",
+    "error": "Échec de l'annulation du paiement."
+  },
+  "auditHistory": {
+    "historyButton": "Historique",
+    "title": "Historique des modifications",
+    "empty": "Aucun historique enregistré pour l'instant.",
+    "actor": "Par",
+    "reason": "Raison",
+    "noFieldChanges": "Aucune modification de champ enregistrée.",
+    "ops": {
+      "create": "Créé",
+      "update": "Modifié",
+      "delete": "Supprimé",
+      "restore": "Restauré",
+      "void": "Annulé",
+      "purge": "Purgé"
+    }
+  },
+  "trashPage": {
+    "title": "Corbeille et Restauration",
+    "subtitle": "Restaurez les éléments supprimés ou supprimez-les définitivement",
+    "empty": "Aucun élément supprimé dans cette table.",
+    "deletedOn": "Supprimé le",
+    "reason": "Raison",
+    "restore": "Restaurer",
+    "deletePermanently": "Supprimer définitivement",
+    "deleteKeyword": "SUPPRIMER",
+    "purgeTitle": "Supprimer définitivement l'enregistrement ?",
+    "purgeDescription": "Cela effacera définitivement l'enregistrement du stockage local sans possibilité de restauration. Tapez {word} pour confirmer.",
+    "cancel": "Annuler",
+    "restoreSuccess": "Enregistrement restauré avec succès.",
+    "restoreError": "Échec de la restauration.",
+    "purgeSuccess": "Enregistrement supprimé définitivement.",
+    "purgeError": "Échec de la suppression définitive.",
+    "tables": {
+      "students": "Élèves",
+      "teachers": "Enseignants",
+      "subjects": "Matières",
+      "schedules": "Horaires",
+      "timetables": "Emploi du temps",
+      "sessions": "Séances de présence",
+      "records": "Registres de présence"
+    }
+  },
+  "safeImport": {
+    "dialogTitle": "Analyser et importer une sauvegarde",
+    "dialogDescription": "Vérifiez le contenu de la sauvegarde avant toute modification.",
+    "invalidFileTitle": "Impossible d'importer ce fichier",
+    "detectedFormat": "Format détecté",
+    "formatV1": "Sauvegarde versionnée (v1)",
+    "formatLegacy": "Ancien format (converti depuis v0)",
+    "colTable": "Table",
+    "colInFile": "Dans le fichier",
+    "colInApp": "Actuellement dans l'app",
+    "chooseMode": "Choisissez le mode d'importation",
+    "mergeTitle": "Fusionner (Merge)",
+    "mergeDesc": "Ajoute les éléments manquants et met à jour uniquement les plus récents. Ne supprime rien.",
+    "replaceTitle": "Remplacer (Replace)",
+    "replaceDesc": "Vide les tables actuelles et restaure exactement le contenu de la sauvegarde.",
+    "safetyCopyNotice": "Avant toute modification, une copie de sécurité sera enregistrée localement et téléchargée (before-import-*.json).",
+    "cancel": "Annuler",
+    "confirmImport": "Confirmer l'importation",
+    "importing": "Importation...",
+    "summaryTitle": "Importation terminée",
+    "importSuccess": "Import terminé : {added} ajoutés, {replaced} remplacés, {skipped} ignorés.",
+    "importFailed": "Échec de l'importation. Aucune modification appliquée.",
+    "undoImport": "Annuler l'importation",
+    "undoSuccess": "État précédent restauré depuis la copie de sécurité.",
+    "undoError": "Échec de la restauration de la copie de sécurité.",
+    "dismiss": "Fermer"
+  },
+  "folderBackup": {
+    "title": "Dossier de sauvegarde automatique",
+    "unsupported": "La sauvegarde automatique dans un dossier nécessite Chrome ou Edge sur ordinateur. Utilisez l'exportation et le rappel de sauvegarde à la place.",
+    "noneHint": "Choisissez un dossier sur une clé USB ou un dossier cloud (Google Drive, OneDrive, Dropbox). Sur le même disque, cela ne protège pas en cas de panne.",
+    "chooseFolder": "Choisir un dossier",
+    "needsPermissionTitle": "Cliquez pour reprendre la sauvegarde vers {name}",
+    "needsPermissionHint": "Les navigateurs redemandent l'autorisation après un redémarrage ; c'est normal.",
+    "resume": "Reprendre",
+    "readyStatus": "Sauvegarde vers {name} - dernière : {time}",
+    "neverBackedUp": "pas encore",
+    "backupNow": "Sauvegarder maintenant",
+    "changeFolder": "Changer de dossier",
+    "turnOff": "Désactiver",
+    "writeFailedTitle": "Échec de la sauvegarde du dossier",
+    "writeFailed": "Échec de la sauvegarde. Vérifiez que votre clé USB ou dossier est disponible.",
+    "tryAgain": "Réessayer",
+    "privacyNote": "Les fichiers de sauvegarde ne sont pas chiffrés. Gardez le dossier privé.",
+    "folderConnected": "Dossier de sauvegarde « {name} » connecté.",
+    "resumedSuccess": "Sauvegarde du dossier reprise.",
+    "turnedOff": "Sauvegarde du dossier désactivée.",
+    "pickerRestrictedError": "Chrome bloque l'accès à ce dossier racine (Bureau ou Documents). Choisissez ou créez un sous-dossier."
+  },
+  "CenterHowItWorks": {
+    "badge": "Guide Stockage Local & Sauvegardes",
+    "title": "Comment vos données sont enregistrées et protégées",
+    "subtitle": "La gestion de centre gratuite fonctionne 100 % hors ligne dans votre navigateur — aucun serveur externe ne stocke vos élèves ou paiements. Voici comment le cache, l'exportation en fichier, la synchronisation dossier et la restauration protègent vos données.",
+    "backToIntro": "Accueil du centre",
+    "openDashboard": "Tableau de bord",
+    "openDatabase": "Gérer les sauvegardes",
+    "deviceStatusTitle": "État en direct sur cet appareil",
+    "deviceStatusSubtitle": "Aperçu instantané de la protection du navigateur et de la dernière sauvegarde",
+    "status": {
+      "network": "Connexion",
+      "online": "En ligne (Pages en cache hors ligne)",
+      "offline": "Mode hors ligne actif",
+      "persist": "Protection contre l'effacement",
+      "persistOk": "Protégé (Stockage persistant accordé)",
+      "persistWarn": "Non garanti (Exportez régulièrement)",
+      "persistUnsupported": "Non pris en charge (Exportez régulièrement)",
+      "persistChecking": "Vérification...",
+      "lastBackup": "Dernière sauvegarde exportée",
+      "neverBackedUp": "Aucune sauvegarde enregistrée",
+      "folderSync": "Dossier de sauvegarde automatique",
+      "folderReady": "Connecté ({name})",
+      "folderNeedsPerm": "Autorisation requise ({name})",
+      "folderNone": "Non configuré",
+      "folderUnsupported": "Chrome/Edge ordinateur uniquement"
+    },
+    "stepsHeading": "Comment les 4 niveaux de protection fonctionnent ensemble",
+    "steps": {
+      "step1": {
+        "shortTitle": "1. Cache navigateur",
+        "title": "Stockage navigateur & Cache PWA hors ligne",
+        "tag": "Base locale permanente",
+        "description": "Chaque action (élèves, enseignants, matières, reçus, emploi du temps, présences) est enregistrée instantanément dans IndexedDB, tandis que le Service Worker met les pages en cache pour travailler sans Internet.",
+        "points": [
+          "Stocke les données du centre (freecenterdb) et de l'emploi du temps/présence (freeSchedule) sur votre appareil.",
+          "Demande le stockage persistant (navigator.storage.persist) pour éviter que le navigateur n'efface vos données lorsque le disque se remplit.",
+          "Les indicateurs de cache montrent quelles pages sont disponibles hors ligne.",
+          "Attention : effacer les données du site, utiliser la navigation privée ou perdre l'appareil supprime le stockage local si vous n'avez pas exporté de fichier."
+        ],
+        "calloutTitle": "Bonne pratique",
+        "calloutText": "Installez l'application en PWA et n'effacez jamais les données de site sans avoir exporté auparavant."
+      },
+      "step2": {
+        "shortTitle": "2. Fichier JSON",
+        "title": "Exporter vers [center-name]-[year].json",
+        "tag": "Sauvegarde portable",
+        "description": "Le bouton Exporter toutes les données regroupe toutes les tables — y compris éléments supprimés, reçus annulés et historique (sans mots de passe ni comptes) — dans un fichier JSON.",
+        "points": [
+          "Nomme automatiquement le fichier selon votre centre et l'année : [center-name]-[year].json (et [center-name]-schedule-[year].json pour le planning).",
+          "Sur Chrome ou Edge ordinateur, le premier emplacement choisi est mémorisé pour mettre à jour le même fichier sur place sans créer de doublons (1), (2).",
+          "Sur mobile, Safari ou Firefox, le navigateur télécharge une nouvelle copie JSON.",
+          "Si 7 jours passent sans sauvegarde, une bannière vous rappelle avec un bouton Sauvegarder maintenant."
+        ],
+        "calloutTitle": "Où le conserver ?",
+        "calloutText": "Placez le fichier JSON sur une clé USB ou dans un dossier Google Drive / OneDrive — pas uniquement dans Téléchargements."
+      },
+      "step3": {
+        "shortTitle": "3. Dossier auto",
+        "title": "Dossier de sauvegarde automatique (Ordinateur)",
+        "tag": "Synchronisation continue",
+        "description": "Sur Chrome ou Edge ordinateur, sélectionnez un dossier sur clé USB ou dossier cloud une fois : après chaque modification, l'application y écrit automatiquement vos sauvegardes.",
+        "points": [
+          "Écrit center-backup-latest.json ainsi que des sauvegardes quotidiennes (30 jours) et horodatées (20 versions).",
+          "Vérifie la taille du fichier juste après chaque écriture pour garantir l'intégrité.",
+          "Après un redémarrage du navigateur, un clic sur Reprendre réactive l'accès au dossier.",
+          "Les dossiers Google Drive, OneDrive ou Dropbox synchronisent vos sauvegardes hors de l'ordinateur."
+        ],
+        "calloutTitle": "Confidentialité",
+        "calloutText": "Les fichiers JSON ne sont pas chiffrés ; gardez votre dossier de sauvegarde privé."
+      },
+      "step4": {
+        "shortTitle": "4. Restauration",
+        "title": "Import sûr, Corbeille, Annulation de reçus & Historique",
+        "tag": "Protection contre les erreurs",
+        "description": "Des garde-fous intégrés permettent d'annuler les erreurs et de garder une trace complète des paiements.",
+        "points": [
+          "L'import sûr analyse d'abord le fichier avant d'écrire, crée une copie de sécurité automatique avant remplacement et permet d'annuler le dernier import.",
+          "La suppression d'élèves, enseignants ou classes les place dans la Corbeille pour restauration éventuelle.",
+          "Les paiements ne sont jamais supprimés : ils sont annulés avec un motif obligatoire, affichés barrés et exclus des totaux.",
+          "Un bouton Historique sur les élèves, enseignants et reçus détaille qui a modifié quoi et quand."
+        ],
+        "calloutTitle": "Changer d'ordinateur ?",
+        "calloutText": "Exportez depuis Base de données sur l'ancien appareil, copiez le fichier JSON et cliquez sur Importer des données sur le nouveau."
+      }
+    },
+    "comparisonTitle": "Comparatif rapide des méthodes",
+    "comparison": {
+      "colMethod": "Méthode",
+      "colOffline": "Fonctionne hors ligne",
+      "colClearData": "Survie à l'effacement du navigateur",
+      "colDeviceLoss": "Protection si PC perdu",
+      "colBestFor": "Idéal pour",
+      "row1Method": "Cache navigateur + IndexedDB",
+      "row1Best": "Travail quotidien rapide hors ligne",
+      "row2Method": "Export fichier JSON",
+      "row2Best": "Copies hebdomadaires et changement d'appareil",
+      "row3Method": "Dossier auto (USB / Cloud)",
+      "row3Best": "Sauvegarde automatique sans effort sur PC",
+      "yes": "Oui",
+      "no": "Non",
+      "depends": "Oui si copié sur USB ou Cloud"
+    },
+    "ctaTitle": "Prêt à vérifier vos sauvegardes ?",
+    "ctaSubtitle": "Ouvrez Base de données pour exporter votre fichier [center-name]-[year].json, connecter un dossier automatique ou tester l'importation."
+  },
+  "ScheduleHowItWorks": {
+    "badge": "Guide Emploi du temps & Présence",
+    "title": "Comment fonctionne le module Emploi du temps & Présence",
+    "subtitle": "Gérez vos créneaux hebdomadaires, registres de présence matin/soir et sauvegardes hors ligne directement dans votre navigateur — sans serveur externe.",
+    "backToSchedule": "Ouvrir l'emploi du temps",
+    "openCenterGuide": "Guide stockage du centre",
+    "deviceStatusTitle": "État en direct sur cet appareil",
+    "deviceStatusSubtitle": "Disponibilité hors ligne, protection du navigateur et dernière sauvegarde",
+    "status": {
+      "network": "Connexion",
+      "online": "En ligne (Module en cache hors ligne)",
+      "offline": "Mode hors ligne actif",
+      "persist": "Protection contre l'effacement",
+      "persistOk": "Protégé (Stockage persistant accordé)",
+      "persistWarn": "Non garanti (Sauvegardez régulièrement)",
+      "persistUnsupported": "Non pris en charge",
+      "persistChecking": "Vérification...",
+      "lastBackup": "Dernière sauvegarde combinée",
+      "neverBackedUp": "Aucune sauvegarde enregistrée",
+      "folderSync": "Dossier de sauvegarde auto",
+      "folderReady": "Connecté ({name})",
+      "folderNeedsPerm": "Autorisation requise ({name})",
+      "folderNone": "Non configuré",
+      "folderUnsupported": "Chrome/Edge ordinateur uniquement"
+    },
+    "stepsHeading": "Les 4 étapes de l'Emploi du temps & Présence",
+    "steps": {
+      "step1": {
+        "shortTitle": "1. Emploi du temps",
+        "title": "Construire votre planning hebdomadaire",
+        "tag": "Base locale (freeSchedule)",
+        "description": "Ajoutez des créneaux récurrents par jour, heure de début/fin et libellé — enregistrés localement dans IndexedDB.",
+        "points": [
+          "Créez des créneaux par jour, horaire et nom de groupe ou matière.",
+          "Modifiez ou supprimez à tout moment (suppression douce conservant l'historique).",
+          "Chargez les données de démo en un clic pour tester avant de commencer.",
+          "Fonctionne 100 % hors ligne une fois la page mise en cache."
+        ],
+        "calloutTitle": "Conseil",
+        "calloutText": "Utilisez des noms de créneaux clairs pour les retrouver facilement dans le registre de présence."
+      },
+      "step2": {
+        "shortTitle": "2. Présences",
+        "title": "Suivre les présences Matin & Soir",
+        "tag": "Sessions & Membres",
+        "description": "Ouvrez l'onglet Registre de présence pour lier des sessions aux créneaux, gérer les membres et noter les présences et remarques.",
+        "points": [
+          "Liez une session à un créneau du planning ou créez une session autonome par date et période (matin / soir).",
+          "Gérez la liste des membres inscrits par créneau avec identifiant et nom.",
+          "Enregistrez le statut matin, soir, statut global et remarques pour chaque membre.",
+          "Basculez instantanément entre Emploi du temps et Registre de présence."
+        ],
+        "calloutTitle": "Enregistrement immédiat",
+        "calloutText": "Chaque coche de présence est sauvegardée automatiquement dans votre navigateur."
+      },
+      "step3": {
+        "shortTitle": "3. Sauvegardes",
+        "title": "Sauvegarde combinée & Dossier automatique",
+        "tag": "Copies hors navigateur",
+        "description": "Protégez vos plannings et feuilles de présence via l'export combiné et la synchronisation dossier sur ordinateur.",
+        "points": [
+          "Sauvegarder maintenant crée [center-name]-[year].json et [center-name]-schedule-[year].json.",
+          "Inclut les 4 tables du module (timetables, sessions, records, registerMembers).",
+          "Sur Chrome/Edge ordinateur, connectez un dossier USB ou cloud (Google Drive / OneDrive) pour la sauvegarde automatique.",
+          "Un rappel s'affiche si plus de 7 jours s'écoulent sans sauvegarde."
+        ],
+        "calloutTitle": "Sécurité des données",
+        "calloutText": "Effacer les données du site supprime IndexedDB — conservez vos fichiers JSON sur clé USB ou dossier cloud."
+      },
+      "step4": {
+        "shortTitle": "4. Restauration",
+        "title": "Suppression douce & Changement d'appareil",
+        "tag": "Prêt pour la reprise",
+        "description": "La suppression douce et le format JSON versionné rendent vos données récupérables et portables.",
+        "points": [
+          "Les créneaux et sessions supprimés restent marqués en suppression douce.",
+          "Les sauvegardes suivent le format versionné (schemaVersion 1).",
+          "Pour changer d'ordinateur, exportez vos fichiers JSON puis importez-les sur le nouveau poste.",
+          "Fonctionne avec la gestion du centre tout en excluant les mots de passe."
+        ],
+        "calloutTitle": "Besoin du guide complet ?",
+        "calloutText": "Consultez le Guide stockage du centre pour les détails sur l'import sûr, la corbeille et l'historique."
+      }
+    },
+    "ctaTitle": "Prêt à gérer votre planning et vos présences ?",
+    "ctaSubtitle": "Retournez à l'espace Emploi du temps & Présence pour ajouter des créneaux ou configurer votre dossier de sauvegarde."
   }
 }

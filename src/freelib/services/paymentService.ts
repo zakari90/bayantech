@@ -13,6 +13,7 @@ import {
   PaymentStatus,
 } from "@/freelib/payment-utils";
 import { ReceiptType } from "@/freelib/dexie/dbSchema";
+import { isNotVoided } from "@/freelib/dexie/softDelete";
 
 export const paymentService = {
   /**
@@ -30,7 +31,9 @@ export const paymentService = {
     const allReceipts = await receiptActions.getAll();
     const studentReceipts = allReceipts.filter(
       (r) =>
-        r.studentId === studentId && r.type === ReceiptType.STUDENT_PAYMENT,
+        isNotVoided(r) &&
+        r.studentId === studentId &&
+        r.type === ReceiptType.STUDENT_PAYMENT,
     );
 
     return checkPaymentStatus(
@@ -55,7 +58,9 @@ export const paymentService = {
     const allReceipts = await receiptActions.getAll();
     const teacherReceipts = allReceipts.filter(
       (r) =>
-        r.teacherId === teacherId && r.type === ReceiptType.TEACHER_PAYMENT,
+        isNotVoided(r) &&
+        r.teacherId === teacherId &&
+        r.type === ReceiptType.TEACHER_PAYMENT,
     );
 
     return checkPaymentStatus(
@@ -77,7 +82,9 @@ export const paymentService = {
     const allReceipts = await receiptActions.getAll();
     const studentReceipts = allReceipts.filter(
       (r) =>
-        r.studentId === studentId && r.type === ReceiptType.STUDENT_PAYMENT,
+        isNotVoided(r) &&
+        r.studentId === studentId &&
+        r.type === ReceiptType.STUDENT_PAYMENT,
     );
 
     const allStudentSubjects = await studentSubjectActions.getAll();

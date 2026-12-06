@@ -35,10 +35,11 @@ import {
   Download,
   Upload,
   Sparkles,
+  History,
 } from "lucide-react";
 import { getDb } from "@/freelib/dexie/dbSchema";
 import { useAuth } from "@/freelib/context/freeauthContext";
-import { seedCenterDemoData } from "@/freelib/seedDemoData";
+import { hasRealCenterData, seedCenterDemoData } from "@/freelib/seedDemoData";
 import type {
   User,
   Teacher,
@@ -54,8 +55,19 @@ import { useLocale, useTranslations } from "next-intl";
 import PageHeader from "./page-header";
 import { toast } from "sonner";
 import { useAutoBackup } from "@/hooks/useAutoBackup";
-import { Clock } from "lucide-react";
 import { performFreeAutoBackup, performFreeDatabaseExport } from "@/utils/backupUtils";
+import { BackupReminderBanner } from "@/freelib/backup/BackupReminderBanner";
+import { FolderBackupCard } from "@/freelib/backup/FolderBackupCard";
+import { markBackupDone } from "@/freelib/backup/backupStatus";
+import { isActive } from "@/freelib/dexie/softDelete";
+import { SafeImportDialog } from "@/freelib/backup/SafeImportDialog";
+import {
+  analyzeBackup,
+  type BackupAnalysisResult,
+  type ImportExecutionResult,
+  undoLastImport,
+} from "@/freelib/backup/importBackup";
+import { useTranslations as useNextIntlTranslations } from "next-intl";
 
 
 
@@ -91,7 +103,7 @@ export function AllTablesViewer() {
     users: {
       name: t("tables.users"),
       icon: Users,
-      color: "bg-blue-500",
+      color: "bg-blue-500/10",
       iconColor: "text-blue-500",
       columns: [
         { key: "id", header: t("columns.id"), sortable: true },
@@ -136,13 +148,13 @@ export function AllTablesViewer() {
           render: (v: number) => formatDate(v),
         },
       ] as ColumnDef<User>[],
-      fetchData: () => getDb().users.toArray(),
+      fetchData: async () => (await getDb().users.toArray()).filter(isActive),
     },
 
     teachers: {
       name: t("tables.teachers"),
       icon: GraduationCap,
-      color: "bg-green-500",
+      color: "bg-green-500/10",
       iconColor: "text-green-500",
       columns: [
         { key: "id", header: t("columns.id"), sortable: true },
@@ -174,13 +186,13 @@ export function AllTablesViewer() {
           render: (v: number) => formatDate(v),
         },
       ] as ColumnDef<Teacher>[],
-      fetchData: () => getDb().teachers.toArray(),
+      fetchData: async () => (await getDb().teachers.toArray()).filter(isActive),
     },
 
     students: {
       name: t("tables.students"),
       icon: Users,
-      color: "bg-purple-500",
+      color: "bg-purple-500/10",
       iconColor: "text-purple-500",
       columns: [
         { key: "id", header: t("columns.id"), sortable: true },
@@ -211,13 +223,13 @@ export function AllTablesViewer() {
           render: (v: number) => formatDate(v),
         },
       ] as ColumnDef<Student>[],
-      fetchData: () => getDb().students.toArray(),
+      fetchData: async () => (await getDb().students.toArray()).filter(isActive),
     },
 
     subjects: {
       name: t("tables.subjects"),
       icon: BookOpen,
-      color: "bg-orange-500",
+      color: "bg-orange-500/10",
       iconColor: "text-orange-500",
       columns: [
         { key: "id", header: t("columns.id"), sortable: true },
@@ -252,13 +264,13 @@ export function AllTablesViewer() {
           render: (v: number) => formatDate(v),
         },
       ] as ColumnDef<Subject>[],
-      fetchData: () => getDb().subjects.toArray(),
+      fetchData: async () => (await getDb().subjects.toArray()).filter(isActive),
     },
 
     teacherSubjects: {
       name: t("tables.teacherSubjects"),
       icon: GraduationCap,
-      color: "bg-teal-500",
+      color: "bg-teal-500/10",
       iconColor: "text-teal-500",
       columns: [
         { key: "id", header: t("columns.id"), sortable: true },
@@ -289,13 +301,13 @@ export function AllTablesViewer() {
           render: (v: number) => formatDate(v),
         },
       ] as ColumnDef<TeacherSubject>[],
-      fetchData: () => getDb().teacherSubjects.toArray(),
+      fetchData: async () => (await getDb().teacherSubjects.toArray()).filter(isActive),
     },
 
     studentSubjects: {
       name: t("tables.studentSubjects"),
       icon: Users,
-      color: "bg-indigo-500",
+      color: "bg-indigo-500/10",
       iconColor: "text-indigo-500",
       columns: [
         { key: "id", header: t("columns.id"), sortable: true },
@@ -323,13 +335,13 @@ export function AllTablesViewer() {
           render: (v: number) => formatDate(v),
         },
       ] as ColumnDef<StudentSubject>[],
-      fetchData: () => getDb().studentSubjects.toArray(),
+      fetchData: async () => (await getDb().studentSubjects.toArray()).filter(isActive),
     },
 
     receipts: {
       name: t("tables.receipts"),
       icon: Receipt,
-      color: "bg-red-500",
+      color: "bg-red-500/10",
       iconColor: "text-red-500",
       columns: [
         { key: "id", header: t("columns.id"), sortable: true },
@@ -385,13 +397,13 @@ export function AllTablesViewer() {
           render: (v: number) => formatDate(v),
         },
       ] as ColumnDef<ReceiptType>[],
-      fetchData: () => getDb().receipts.toArray(),
+      fetchData: async () => (await getDb().receipts.toArray()).filter(isActive),
     },
 
     schedules: {
       name: t("tables.schedules"),
       icon: Calendar,
-      color: "bg-cyan-500",
+      color: "bg-cyan-500/10",
       iconColor: "text-cyan-500",
       columns: [
         { key: "id", header: t("columns.id"), sortable: true },
@@ -432,11 +444,15 @@ export function AllTablesViewer() {
         Schedule & { teacherName?: string; subjectName?: string }
       >[],
       fetchData: async () => {
-        const [schedules, teachers, subjects] = await Promise.all([
+        const [rawSchedules, rawTeachers, rawSubjects] = await Promise.all([
           getDb().schedules.toArray(),
           getDb().teachers.toArray(),
           getDb().subjects.toArray(),
         ]);
+
+        const schedules = rawSchedules.filter(isActive);
+        const teachers = rawTeachers.filter(isActive);
+        const subjects = rawSubjects.filter(isActive);
 
         const teacherMap = new Map(teachers.map((t) => [t.id, t.name]));
         const subjectMap = new Map(subjects.map((s) => [s.id, s.name]));
@@ -452,7 +468,7 @@ export function AllTablesViewer() {
     centers: {
       name: t("tables.centers"),
       icon: Building2,
-      color: "bg-indigo-500",
+      color: "bg-indigo-500/10",
       iconColor: "text-indigo-500",
       columns: [
         { key: "id", header: t("columns.id"), sortable: true },
@@ -513,7 +529,24 @@ export function AllTablesViewer() {
           render: (v: number) => formatDate(v),
         },
       ] as ColumnDef<Center>[],
-      fetchData: () => getDb().centers.toArray(),
+      fetchData: async () => (await getDb().centers.toArray()).filter(isActive),
+    },
+
+    changeLog: {
+      name: t("tables.changeLog"),
+      icon: History,
+      color: "bg-slate-500/10",
+      iconColor: "text-slate-500",
+      columns: [
+        { key: "id", header: t("columns.id"), sortable: true },
+        { key: "at", header: t("columns.date"), sortable: true, render: (v: number) => formatDate(v) },
+        { key: "table", header: "Table", sortable: true },
+        { key: "recordId", header: "Record ID", sortable: true },
+        { key: "op", header: "Action", sortable: true },
+        { key: "actor", header: "Actor", sortable: true },
+        { key: "changes", header: "Changes" },
+      ] as ColumnDef<any>[],
+      fetchData: () => getDb().changeLog.orderBy("at").reverse().toArray(),
     },
   };
 
@@ -523,6 +556,7 @@ export function AllTablesViewer() {
   const [tableData, setTableData] = useState<any[]>([]);
   const [tableCounts, setTableCounts] = useState<Record<string, number>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [hasRealData, setHasRealData] = useState(true);
 
   const refreshTableCounts = async () => {
     const counts: Record<string, number> = {};
@@ -532,6 +566,7 @@ export function AllTablesViewer() {
       counts[key] = data.length;
     }
     setTableCounts(counts);
+    setHasRealData(await hasRealCenterData());
   };
 
   // Load counts for all tables
@@ -559,27 +594,22 @@ export function AllTablesViewer() {
     loadData();
   }, [selectedTable]);
 
-  const [lastAutoSave, setLastAutoSave] = useState<number | null>(null);
-
-  // Initialize lastAutoSave from localStorage
-  useEffect(() => {
-    const last = localStorage.getItem("autosave_last_run");
-    if (last) setLastAutoSave(Number(last));
-  }, []);
-
-  const performExport = async (prefix: string = "database_export") => {
+  const performExport = async (
+    prefix: string = "database_export",
+  ): Promise<boolean> => {
     if (prefix === "database_autosave") {
-      await performFreeAutoBackup();
-    } else {
-      await performFreeDatabaseExport();
+      return performFreeAutoBackup();
     }
+    return performFreeDatabaseExport();
   };
 
 
   const handleExportAll = async () => {
     setIsLoading(true);
     try {
-      await performExport("database_export");
+      const exported = await performExport("database_export");
+      if (!exported) return;
+      markBackupDone();
       toast.success(t("toast.exportSuccess"));
     } catch (error) {
       console.error("Failed to export data:", error);
@@ -592,8 +622,8 @@ export function AllTablesViewer() {
   const handleAutoSave = async () => {
     try {
       await performExport("database_autosave");
+      markBackupDone();
       toast.success(t("autoSave.savedToast"));
-      setLastAutoSave(Date.now());
     } catch (error) {
       console.error("Auto-save failed:", error);
     }
@@ -602,9 +632,14 @@ export function AllTablesViewer() {
   useAutoBackup(handleAutoSave);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const tSafeImport = useNextIntlTranslations("safeImport");
   const [isImporting, setIsImporting] = useState(false);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
-  const [pendingImportFile, setPendingImportFile] = useState<File | null>(null);
+  const [importAnalysis, setImportAnalysis] =
+    useState<BackupAnalysisResult | null>(null);
+  const [lastImportSummary, setLastImportSummary] =
+    useState<ImportExecutionResult | null>(null);
+  const [isUndoingImport, setIsUndoingImport] = useState(false);
   const [isSeedingDemo, setIsSeedingDemo] = useState(false);
   const [demoDialogOpen, setDemoDialogOpen] = useState(false);
 
@@ -624,64 +659,39 @@ export function AllTablesViewer() {
     }
   };
 
-  const handleFileSelected = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelected = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    setPendingImportFile(file);
-    setImportDialogOpen(true);
     if (fileInputRef.current) fileInputRef.current.value = "";
-  };
 
-  const processImport = async (mode: "merge" | "replace") => {
-    if (!pendingImportFile) return;
-    setImportDialogOpen(false);
     setIsImporting(true);
-
     try {
-      const text = await pendingImportFile.text();
-      const importedData = JSON.parse(text);
-
-      if (
-        typeof importedData !== "object" ||
-        importedData === null ||
-        Array.isArray(importedData)
-      ) {
-        toast.error(t("toast.importInvalidFile"));
-        return;
-      }
-
-      const validTables = new Set(
-        Object.keys(TABLE_CONFIGS).filter((k) => !EXCLUDED_TABLES.has(k)),
-      );
-      let importedCount = 0;
-
-      for (const [tableName, records] of Object.entries(importedData)) {
-        if (!validTables.has(tableName)) continue;
-        if (!Array.isArray(records) || records.length === 0) continue;
-
-        const table = (getDb() as any)[tableName];
-        if (table) {
-          if (mode === "replace") {
-            await table.clear();
-          }
-          await table.bulkPut(records);
-          importedCount++;
-        }
-      }
-
-      await refreshTableCounts();
-
-      toast.success(t("toast.importSuccess", { count: importedCount }));
+      const analysis = await analyzeBackup(file, "center-free");
+      setImportAnalysis(analysis);
+      setImportDialogOpen(true);
     } catch (error) {
-      console.error("Failed to import data:", error);
-      toast.error(
-        t("toast.importError", {
-          error: error instanceof Error ? error.message : String(error),
-        }),
-      );
+      console.error("Failed to analyze backup file:", error);
+      toast.error(t("toast.importInvalidFile"));
     } finally {
       setIsImporting(false);
-      setPendingImportFile(null);
+    }
+  };
+
+  const handleUndoImport = async () => {
+    if (isUndoingImport) return;
+    setIsUndoingImport(true);
+    try {
+      await undoLastImport("center-free");
+      await refreshTableCounts();
+      setLastImportSummary(null);
+      toast.success(tSafeImport("undoSuccess"));
+    } catch (error) {
+      console.error("Undo import failed:", error);
+      toast.error(tSafeImport("undoError"));
+    } finally {
+      setIsUndoingImport(false);
     }
   };
 
@@ -690,29 +700,19 @@ export function AllTablesViewer() {
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="space-y-1">
           <PageHeader title={t("title")} subtitle={t("description")} />
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Clock className="h-3 w-3" />
-            {lastAutoSave ? (
-              <span>
-                {t("autoSave.lastSaved", {
-                  date: formatDate(lastAutoSave),
-                })}
-              </span>
-            ) : (
-              <span>{t("autoSave.neverSaved")}</span>
-            )}
-          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            onClick={() => setDemoDialogOpen(true)}
-            disabled={isSeedingDemo || isImporting || isLoading}
-            variant="outline"
-            className="gap-2 border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15"
-          >
-            <Sparkles className="h-4 w-4 text-amber-500" />
-            {isSeedingDemo ? t("demoButton.loading") : t("demoButton.default")}
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {!hasRealData && (
+            <Button
+              onClick={() => setDemoDialogOpen(true)}
+              disabled={isSeedingDemo || isImporting || isLoading}
+              variant="outline"
+              className="gap-2 border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15"
+            >
+              <Sparkles className="h-4 w-4 text-amber-500" />
+              {isSeedingDemo ? t("demoButton.loading") : t("demoButton.default")}
+            </Button>
+          )}
 
           <input
             ref={fileInputRef}
@@ -735,7 +735,6 @@ export function AllTablesViewer() {
           <Button
             onClick={handleExportAll}
             disabled={isLoading || isImporting || isSeedingDemo}
-            variant="outline"
             className="gap-2"
           >
             <Download className="h-4 w-4" />
@@ -743,6 +742,71 @@ export function AllTablesViewer() {
           </Button>
         </div>
       </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <BackupReminderBanner
+          runExport={performFreeDatabaseExport}
+          hideQuietBackupButton
+        />
+        <FolderBackupCard />
+      </div>
+
+      {lastImportSummary && (
+        <Card className="border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20">
+          <CardHeader className="pb-2 flex flex-row flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-sm font-semibold">
+                {tSafeImport("summaryTitle")}
+              </CardTitle>
+              <CardDescription className="text-xs">
+                {tSafeImport("importSuccess", {
+                  added: lastImportSummary.totals.added,
+                  replaced: lastImportSummary.totals.replaced,
+                  skipped: lastImportSummary.totals.skipped,
+                })}
+              </CardDescription>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleUndoImport}
+                disabled={isUndoingImport}
+              >
+                {tSafeImport("undoImport")}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setLastImportSummary(null)}
+              >
+                {tSafeImport("dismiss")}
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+              {Object.entries(lastImportSummary.perTable)
+                .filter(
+                  ([, c]) => c.added > 0 || c.replaced > 0 || c.skipped > 0,
+                )
+                .map(([table, counts]) => (
+                  <div
+                    key={table}
+                    className="rounded border bg-background/80 px-2.5 py-1.5 flex items-center justify-between"
+                  >
+                    <span className="font-medium">{table}</span>
+                    <span className="text-muted-foreground">
+                      +{counts.added} / ~{counts.replaced} / ={counts.skipped}
+                    </span>
+                  </div>
+                ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Demo data confirmation dialog */}
       <AlertDialog open={demoDialogOpen} onOpenChange={setDemoDialogOpen}>
@@ -766,37 +830,18 @@ export function AllTablesViewer() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Import mode dialog */}
-      <AlertDialog
+      <SafeImportDialog
         open={importDialogOpen}
         onOpenChange={(open) => {
-          if (!open) {
-            setImportDialogOpen(false);
-            setPendingImportFile(null);
-          }
+          setImportDialogOpen(open);
+          if (!open) setImportAnalysis(null);
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("importDialog.title")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("importDialog.description")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-            <AlertDialogCancel>{t("importDialog.cancel")}</AlertDialogCancel>
-            <Button variant="outline" onClick={() => processImport("merge")}>
-              {t("importDialog.merge")}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => processImport("replace")}
-            >
-              {t("importDialog.replace")}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        analysis={importAnalysis}
+        onImportComplete={async (result) => {
+          setLastImportSummary(result);
+          await refreshTableCounts();
+        }}
+      />
 
       {/* Table Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -816,9 +861,7 @@ export function AllTablesViewer() {
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
-                    <div
-                      className={`p-2 rounded-lg ${config.color} bg-opacity-10`}
-                    >
+                    <div className={`p-2 rounded-lg ${config.color}`}>
                       <Icon className={`h-5 w-5 ${config.iconColor}`} />
                     </div>
                     <Badge variant="secondary">{count}</Badge>

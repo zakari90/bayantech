@@ -53,6 +53,8 @@ import {
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { VoidPaymentDialog } from "./VoidPaymentDialog";
+import { EntityHistoryDialog } from "./EntityHistoryDialog";
 
 interface Receipt {
   id: string;
@@ -62,6 +64,8 @@ interface Receipt {
   description: string | null;
   date: string;
   createdAt: string;
+  voidedAt?: number;
+  voidReason?: string;
   student: {
     id: string;
     name: string;
@@ -141,6 +145,8 @@ export default function StudentReceiptTable() {
           description: receipt.description ?? null,
           date: new Date(receipt.date).toISOString(),
           createdAt: new Date(receipt.createdAt).toISOString(),
+          voidedAt: receipt.voidedAt,
+          voidReason: receipt.voidReason,
           student: student
             ? {
                 id: student.id,
@@ -238,17 +244,18 @@ export default function StudentReceiptTable() {
     currentPage * ITEMS_PER_PAGE,
   );
 
-  // Calculate statistics
-  const totalAmount = filteredReceipts.reduce((sum, r) => sum + r.amount, 0);
+  // Calculate statistics (exclude voided receipts)
+  const nonVoidedFiltered = filteredReceipts.filter((r) => !r.voidedAt);
+  const totalAmount = nonVoidedFiltered.reduce((sum, r) => sum + r.amount, 0);
   const avgAmount =
-    filteredReceipts.length > 0 ? totalAmount / filteredReceipts.length : 0;
+    nonVoidedFiltered.length > 0 ? totalAmount / nonVoidedFiltered.length : 0;
 
-  // Get this month's receipts
+  // Get this month's receipts (exclude voided receipts)
   const thisMonth = new Date();
   thisMonth.setDate(1);
   thisMonth.setHours(0, 0, 0, 0);
   const thisMonthReceipts = receipts.filter(
-    (r) => new Date(r.date) >= thisMonth,
+    (r) => !r.voidedAt && new Date(r.date) >= thisMonth,
   );
   const thisMonthAmount = thisMonthReceipts.reduce(
     (sum, r) => sum + r.amount,
@@ -679,14 +686,24 @@ export default function StudentReceiptTable() {
                         {t("description")}
                       </TableHead>
                     )}
+                    <TableHead className="text-center border-x">
+                      {t("actions")}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {paginatedReceipts.map((receipt) => (
-                    <TableRow key={receipt.id} className="hover:bg-muted/50">
+                  {paginatedReceipts.map((receipt) => {
+                    const isVoided = Boolean(receipt.voidedAt);
+                    return (
+                    <TableRow
+                      key={receipt.id}
+                      className={`hover:bg-muted/50 ${isVoided ? "opacity-60" : ""}`}
+                    >
                       {columnVisibility.receiptNumber && (
                         <TableCell>
-                          <div className="font-mono text-sm font-medium">
+                          <div
+                            className={`font-mono text-sm font-medium ${isVoided ? "line-through" : ""}`}
+                          >
                             {receipt.receiptNumber}
                           </div>
                           <div className="text-xs text-muted-foreground">
@@ -695,6 +712,18 @@ export default function StudentReceiptTable() {
                               "MMM dd, yyyy HH:mm",
                             )}
                           </div>
+                          {isVoided && (
+                            <div className="mt-1 flex flex-wrap items-center gap-1">
+                              <Badge variant="destructive" className="text-[10px]">
+                                {t("voidedBadge")}
+                              </Badge>
+                              {receipt.voidReason && (
+                                <span className="text-[11px] text-destructive">
+                                  {receipt.voidReason}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </TableCell>
                       )}
 
@@ -705,7 +734,9 @@ export default function StudentReceiptTable() {
                               <User className="h-4 w-4 text-primary" />
                             </div>
                             <div>
-                              <div className="font-medium">
+                              <div
+                                className={`font-medium ${isVoided ? "line-through" : ""}`}
+                              >
                                 {receipt.student.name}
                               </div>
                               {receipt.student.email && (
@@ -734,7 +765,13 @@ export default function StudentReceiptTable() {
 
                       {columnVisibility.amount && (
                         <TableCell>
-                          <div className="font-semibold text-green-600">
+                          <div
+                            className={`font-semibold ${
+                              isVoided
+                                ? "line-through text-muted-foreground"
+                                : "text-green-600"
+                            }`}
+                          >
                             MAD {receipt.amount.toFixed(2)}
                           </div>
                         </TableCell>
@@ -770,8 +807,27 @@ export default function StudentReceiptTable() {
                           </div>
                         </TableCell>
                       )}
+
+                      <TableCell>
+                        <div className="flex items-center justify-center gap-1">
+                          <EntityHistoryDialog
+                            table="receipts"
+                            recordId={receipt.id}
+                            label={`#${receipt.receiptNumber}`}
+                          />
+                          {!isVoided && (
+                            <VoidPaymentDialog
+                              receiptId={receipt.id}
+                              receiptNumber={receipt.receiptNumber}
+                              amount={receipt.amount}
+                              onVoided={fetchData}
+                            />
+                          )}
+                        </div>
+                      </TableCell>
                     </TableRow>
-                  ))}
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>

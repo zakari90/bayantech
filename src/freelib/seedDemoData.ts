@@ -306,6 +306,56 @@ export async function hasCenterData(): Promise<boolean> {
   return counts.some((c) => c > 0);
 }
 
+async function hasNonDemoRecords(
+  tables: Array<{ toArray: () => Promise<Array<{ id?: string; deletedAt?: number }>> }>,
+): Promise<boolean> {
+  const rowsPerTable = await Promise.all(tables.map((tbl) => tbl.toArray()));
+  return rowsPerTable.some((rows) =>
+    rows.some(
+      (row) =>
+        !row?.deletedAt &&
+        typeof row?.id === "string" &&
+        !row.id.startsWith("demo_"),
+    ),
+  );
+}
+
+/**
+ * Returns true if `freecenterdb` contains any active non-demo data records
+ * (centers, teachers, students, subjects, receipts, schedules).
+ */
+export async function hasRealCenterData(): Promise<boolean> {
+  const exists = await isDatabaseCreated();
+  if (!exists) return false;
+
+  const db = getDb();
+  return hasNonDemoRecords([
+    db.centers,
+    db.teachers,
+    db.students,
+    db.subjects,
+    db.receipts,
+    db.schedules,
+  ]);
+}
+
+/**
+ * Returns true if `freeSchedule` contains any active non-demo data records
+ * (timetables, sessions, records, registerMembers).
+ */
+export async function hasRealScheduleData(): Promise<boolean> {
+  const exists = await isScheduleDatabaseCreated();
+  if (!exists) return false;
+
+  const db = getScheduleDb();
+  return hasNonDemoRecords([
+    db.timetables,
+    db.sessions,
+    db.records,
+    db.registerMembers,
+  ]);
+}
+
 /**
  * Checks whether the Schedule IndexedDB database already contains any records
  * without creating the database if it does not exist yet.

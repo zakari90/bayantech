@@ -82,8 +82,10 @@ export default function EnrollmentChart() {
 
       const adminStudents = students;
       const activeSubjects = subjects;
-      const activeEnrollments = studentSubjects.filter((ss) =>
-        adminStudents.some((s) => s.id === ss.studentId),
+      const activeEnrollments = studentSubjects.filter(
+        (ss) =>
+          adminStudents.some((s) => s.id === ss.studentId) &&
+          activeSubjects.some((sub) => sub.id === ss.subjectId),
       );
 
       const enrollmentMap = new Map<string, number>();

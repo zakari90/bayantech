@@ -93,7 +93,11 @@ export function checkPaymentStatus(
 ): PaymentStatus {
   const period = getPaymentPeriod(paymentStartDay, paymentEndDay);
 
-  const relevantReceipts = receipts.filter((receipt) => {
+  const activeReceipts = receipts.filter(
+    (receipt) => !receipt?.deletedAt && !receipt?.voidedAt,
+  );
+
+  const relevantReceipts = activeReceipts.filter((receipt) => {
     const receiptDate = new Date(receipt.date || receipt.createdAt);
     return (
       (isAfter(receiptDate, period.start) ||
@@ -173,7 +177,11 @@ export function getStudentPaymentStatusForPeriod(
   period: PaymentPeriod,
   targetAmount?: number,
 ): PaymentStatus {
-  const relevantReceipts = receipts.filter((receipt) => {
+  const activeReceipts = receipts.filter(
+    (receipt) => !receipt?.deletedAt && !receipt?.voidedAt,
+  );
+
+  const relevantReceipts = activeReceipts.filter((receipt) => {
     const receiptDate = new Date(receipt.date || receipt.createdAt);
     return (
       (isAfter(receiptDate, period.start) ||

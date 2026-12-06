@@ -27,6 +27,7 @@ import {
   subjectActions,
 } from "@/freelib/dexie/freedexieaction";
 import EditTeacherDialog from "@/components/centermanagementcomponents/freeinUse/EditTeacherDialog";
+import { EntityHistoryDialog } from "./EntityHistoryDialog";
 
 interface Subject {
   id: string;
@@ -257,8 +258,13 @@ export default function ViewTeacherDialog({
 
 
 
-            {/* Edit Button */}
-            <div className="flex justify-end pt-2">
+            {/* History & Edit Buttons */}
+            <div className="flex justify-end gap-2 pt-2">
+              <EntityHistoryDialog
+                table="teachers"
+                recordId={teacher.id}
+                label={teacher.name}
+              />
               <EditTeacherDialog
                 teacherId={teacher.id}
                 onTeacherUpdated={fetchTeacher}

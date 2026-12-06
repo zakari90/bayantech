@@ -26,6 +26,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useLiveQuery } from "dexie-react-hooks";
 import { receiptActions } from "@/freelib/dexie/freedexieaction";
+import { isNotVoided } from "@/freelib/dexie/softDelete";
 import { ReceiptType } from "@/freelib/dexie/dbSchema";
 import {
   eachDayOfInterval,
@@ -55,9 +56,7 @@ export default function AdminRevenueChart() {
     try {
       // ✅ Fetch from localDB instead of API
       const receipts = await receiptActions.getAll();
-
-      // Use raw Dexie data (direct deletion in local-only mode)
-      const activeReceipts = receipts;
+      const activeReceipts = receipts.filter(isNotVoided);
 
       // Calculate date range based on period
       const now = new Date();

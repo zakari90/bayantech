@@ -8,8 +8,44 @@ import { useEffect, useState } from "react";
 
 export const CONSENT_KEY = "bayyane_tracking_consent";
 export const OPEN_CONSENT_EVENT = "bayyane:open-consent";
+export const GA_EXCLUDE_KEY = "ga_exclude";
+
+const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 
 type ConsentState = "loading" | "unset" | "accepted" | "declined";
+
+/**
+ * Determines whether Google Analytics 4 (GA4) should be initialized in the current browser context.
+ * Requires a production environment, a non-local hostname, and no `ga_exclude=true` opt-out flag.
+ */
+export function shouldEnableGoogleAnalytics(): boolean {
+  if (process.env.NODE_ENV !== "production") {
+    return false;
+  }
+
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  const hostname = window.location?.hostname?.toLowerCase() ?? "";
+  if (
+    !hostname ||
+    LOCAL_HOSTNAMES.has(hostname) ||
+    hostname.endsWith(".localhost")
+  ) {
+    return false;
+  }
+
+  try {
+    if (window.localStorage?.getItem?.(GA_EXCLUDE_KEY) === "true") {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+
+  return true;
+}
 
 function clearAnalyticsCookies() {
   if (typeof document === "undefined") return;
@@ -32,6 +68,7 @@ export default function TrackingConsent() {
   const isRtl = locale === "ar";
   const t = useTranslations("consent");
   const [consent, setConsent] = useState<ConsentState>("loading");
+  const [gaEnabled, setGaEnabled] = useState(false);
 
   useEffect(() => {
     try {
@@ -43,6 +80,18 @@ export default function TrackingConsent() {
       }
     } catch {
       setConsent("unset");
+    }
+
+    const enabled = shouldEnableGoogleAnalytics();
+    setGaEnabled(enabled);
+    if (!enabled) {
+      try {
+        if (window.localStorage?.getItem?.(GA_EXCLUDE_KEY) === "true") {
+          clearAnalyticsCookies();
+        }
+      } catch {
+        // Ignore storage errors in restricted browsing modes
+      }
     }
 
     const handleOpen = () => setConsent("unset");
@@ -58,14 +107,17 @@ export default function TrackingConsent() {
     }
     if (choice === "declined") {
       clearAnalyticsCookies();
+      setGaEnabled(false);
+    } else {
+      setGaEnabled(shouldEnableGoogleAnalytics());
     }
     setConsent(choice);
   };
 
   return (
     <>
-      {/* Only load Google Analytics after explicit opt-in consent */}
-      {consent === "accepted" && (
+      {/* Only load Google Analytics in production on non-local hosts, without opt-out, and after explicit consent */}
+      {consent === "accepted" && gaEnabled && (
         <>
           <GoogleAnalytics gaId="G-20M29XR18S" />
           <GoogleAnalytics gaId="G-BHTLHQH5HF" />

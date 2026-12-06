@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Table } from "dexie";
+import { buildBackup, triggerJsonDownload } from "@/freelib/backup/backupFormat";
+import { diffChanges, logChange, TRACKED_TABLES } from "./changeLog";
 import { BaseEntity, getDb } from "./dbSchema";
+import { isActive, softDelete } from "./softDelete";
 
 export interface freedexieaction<T extends BaseEntity> {
   putLocal: (item: T) => Promise<string>;
@@ -9,8 +12,8 @@ export interface freedexieaction<T extends BaseEntity> {
   update: (id: string, changes: Partial<T>) => Promise<number>;
   getAll: () => Promise<T[]>;
   getLocal: (id: string) => Promise<T | undefined>;
-  deleteLocal: (id: string) => Promise<void>;
-  bulkDeleteLocal: (ids: string[]) => Promise<void>;
+  deleteLocal: (id: string, reason?: string) => Promise<void>;
+  bulkDeleteLocal: (ids: string[], reason?: string) => Promise<void>;
   getLocalByEmail?: (email: string) => Promise<T | undefined>;
 }
 
@@ -24,17 +27,77 @@ export function generatefreedexieaction<T extends BaseEntity>(
 ): freedexieaction<T> {
   const actions: freedexieaction<T> = {
     putLocal: async (item: T): Promise<string> => {
-      const key = await getTable().put(item);
+      const table = getTable();
+      const existing = await table.get(item.id);
+      if (table.name === "receipts" && (existing as any)?.voidedAt) {
+        throw new Error("Cannot edit a voided payment");
+      }
+
+      const key = await table.put(item);
+
+      if (TRACKED_TABLES.has(table.name)) {
+        if (existing) {
+          const diffs = diffChanges(existing as any, item as any);
+          if (Object.keys(diffs).length > 0) {
+            await logChange({
+              table: table.name,
+              recordId: item.id,
+              op: "update",
+              changes: diffs,
+            });
+          }
+        } else {
+          await logChange({
+            table: table.name,
+            recordId: item.id,
+            op: "create",
+            changes: item,
+          });
+        }
+      }
+
       return key as string;
     },
 
     create: async (item: T): Promise<string> => {
-      const key = await getTable().add(item);
+      const table = getTable();
+      const key = await table.add(item);
+
+      if (TRACKED_TABLES.has(table.name)) {
+        await logChange({
+          table: table.name,
+          recordId: item.id,
+          op: "create",
+          changes: item,
+        });
+      }
+
       return key as string;
     },
 
     update: async (id: string, changes: Partial<T>): Promise<number> => {
-      return await getTable().update(id, changes as any);
+      const table = getTable();
+      const existing = await table.get(id);
+      if (table.name === "receipts" && (existing as any)?.voidedAt) {
+        throw new Error("Cannot edit a voided payment");
+      }
+
+      const updated = await table.update(id, changes as any);
+
+      if (updated > 0 && existing && TRACKED_TABLES.has(table.name)) {
+        const merged = { ...existing, ...changes };
+        const diffs = diffChanges(existing as any, merged as any);
+        if (Object.keys(diffs).length > 0) {
+          await logChange({
+            table: table.name,
+            recordId: id,
+            op: "update",
+            changes: diffs,
+          });
+        }
+      }
+
+      return updated;
     },
 
     bulkPutLocal: async (items: T[]): Promise<string[]> => {
@@ -44,26 +107,33 @@ export function generatefreedexieaction<T extends BaseEntity>(
     },
 
     getAll: async (): Promise<T[]> => {
-      return await getTable().orderBy("updatedAt").reverse().toArray();
+      const all = await getTable().orderBy("updatedAt").reverse().toArray();
+      return all.filter(isActive);
     },
 
     getLocal: async (id: string): Promise<T | undefined> => {
-      return await getTable().get(id);
+      const item = await getTable().get(id);
+      return item && isActive(item) ? item : undefined;
     },
 
-    deleteLocal: async (id: string): Promise<void> => {
-      await getTable().delete(id);
+    deleteLocal: async (id: string, reason?: string): Promise<void> => {
+      await softDelete(getTable(), id, reason);
     },
 
-    bulkDeleteLocal: async (ids: string[]): Promise<void> => {
-      if (ids.length === 0) return;
-      await getTable().bulkDelete(ids);
+    bulkDeleteLocal: async (ids: string[], reason?: string): Promise<void> => {
+      for (const id of ids) {
+        await softDelete(getTable(), id, reason);
+      }
     },
   };
 
   if (hasEmailField) {
     actions.getLocalByEmail = async (email: string): Promise<T | undefined> => {
-      return await getTable().where("email").equals(email).first();
+      return await getTable()
+        .where("email")
+        .equals(email)
+        .filter(isActive)
+        .first();
     };
   }
 
@@ -145,54 +215,20 @@ export async function clearAllLocalData(): Promise<void> {
 }
 
 /**
- * Export all local data as JSON for backup
+ * Export all local data as versioned JSON for backup
  */
 export async function exportLocalDataAsJson(): Promise<{
+  app: "center-free" | "center-schedule";
+  schemaVersion: number;
   exportedAt: string;
-  data: {
-    centers: unknown[];
-    teachers: unknown[];
-    students: unknown[];
-    subjects: unknown[];
-    teacherSubjects: unknown[];
-    studentSubjects: unknown[];
-    receipts: unknown[];
-    schedules: unknown[];
-  };
+  tables: Record<string, unknown[]>;
+  data: Record<string, unknown[]>;
 }> {
   try {
-    const [
-      centers,
-      teachers,
-      students,
-      subjects,
-      teacherSubjects,
-      studentSubjects,
-      receipts,
-      schedules,
-    ] = await Promise.all([
-      getDb().centers.toArray(),
-      getDb().teachers.toArray(),
-      getDb().students.toArray(),
-      getDb().subjects.toArray(),
-      getDb().teacherSubjects.toArray(),
-      getDb().studentSubjects.toArray(),
-      getDb().receipts.toArray(),
-      getDb().schedules.toArray(),
-    ]);
-
+    const backup = await buildBackup("center-free");
     return {
-      exportedAt: new Date().toISOString(),
-      data: {
-        centers,
-        teachers,
-        students,
-        subjects,
-        teacherSubjects,
-        studentSubjects,
-        receipts,
-        schedules,
-      },
+      ...backup,
+      data: backup.tables,
     };
   } catch (error) {
     console.error("[clearLocalData] Error exporting local data:", error);
@@ -204,15 +240,8 @@ export async function exportLocalDataAsJson(): Promise<{
  * Download the exported data as a JSON file
  */
 export function downloadExportAsFile(data: object, filename?: string): void {
-  const jsonString = JSON.stringify(data, null, 2);
-  const blob = new Blob([jsonString], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename || `local-data-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  triggerJsonDownload(
+    data,
+    filename || `local-data-backup-${new Date().toISOString().slice(0, 10)}.json`,
+  );
 }

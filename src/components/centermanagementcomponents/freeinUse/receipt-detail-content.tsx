@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Printer } from "lucide-react";
+import { VoidPaymentDialog } from "./VoidPaymentDialog";
+import { EntityHistoryDialog } from "./EntityHistoryDialog";
 import {
   receiptActions,
   studentActions,
@@ -30,6 +32,8 @@ interface Receipt {
   description: string | null;
   date: string;
   createdAt: string;
+  voidedAt?: number;
+  voidReason?: string;
   student?: {
     id: string;
     name: string;
@@ -114,6 +118,8 @@ export function ReceiptDetailContent({
         description: receipt.description ?? null,
         date: new Date(receipt.date).toISOString(),
         createdAt: new Date(receipt.createdAt).toISOString(),
+        voidedAt: receipt.voidedAt,
+        voidReason: receipt.voidReason,
         student: student
           ? {
               id: student.id,
@@ -218,6 +224,21 @@ export function ReceiptDetailContent({
           >
             {t("receiptDetails")}
           </h1>
+          <div className="flex items-center gap-2">
+            <EntityHistoryDialog
+              table="receipts"
+              recordId={receipt.id}
+              label={`#${receipt.receiptNumber}`}
+            />
+            {!receipt.voidedAt && (
+              <VoidPaymentDialog
+                receiptId={receipt.id}
+                receiptNumber={receipt.receiptNumber}
+                amount={receipt.amount}
+                onVoided={fetchReceipt}
+              />
+            )}
+          </div>
         </div>
 
         {/* Receipt Card */}
@@ -351,15 +372,29 @@ export function ReceiptDetailContent({
             <div className="border-t pt-6">
               <div className="flex justify-between items-center mb-4">
                 <span className="text-xl font-semibold">{t("amountPaid")}</span>
-                <span
-                  className={`text-4xl font-bold ${
-                    receipt.type === "STUDENT_PAYMENT"
-                      ? "text-green-600"
-                      : "text-orange-600"
-                  }`}
-                >
-                  MAD {receipt.amount.toFixed(2)}
-                </span>
+                <div className="text-right">
+                  <span
+                    className={`text-4xl font-bold ${
+                      receipt.voidedAt
+                        ? "line-through text-muted-foreground"
+                        : receipt.type === "STUDENT_PAYMENT"
+                          ? "text-green-600"
+                          : "text-orange-600"
+                    }`}
+                  >
+                    MAD {receipt.amount.toFixed(2)}
+                  </span>
+                  {receipt.voidedAt && (
+                    <div className="mt-2">
+                      <Badge variant="destructive">{t("voidedBadge")}</Badge>
+                      {receipt.voidReason && (
+                        <p className="text-xs text-destructive mt-1">
+                          {receipt.voidReason}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
               <p className="text-sm text-muted-foreground text-right">
                 {t("createdOn")}{" "}

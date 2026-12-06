@@ -14,6 +14,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Center, Subject, getDb } from "@/freelib/dexie/dbSchema";
 import { centerActions, subjectActions } from "@/freelib/dexie/freedexieaction";
+import { isActive } from "@/freelib/dexie/softDelete";
 import { cn, getItemColor } from "@/freelib/utils";
 import { generateObjectId } from "@/freelib/utils/generateObjectId";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -61,10 +62,12 @@ export default function CenterPresentation({
 
     // Query subjects by centerId and exclude deleted ones (status !== '0')
     // Use indexed query for efficient filtering
-    const allSubjects = await getDb()
-      .subjects.where("centerId")
-      .equals(centerId)
-      .toArray();
+    const allSubjects = (
+      await getDb()
+        .subjects.where("centerId")
+        .equals(centerId)
+        .toArray()
+    ).filter(isActive);
 
     // Deduplicate by ID (in case of any duplicates in DB)
     const uniqueSubjects = Array.from(
