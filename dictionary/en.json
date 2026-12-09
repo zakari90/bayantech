@@ -2720,6 +2720,8 @@
     "unsupported": "Automatic folder backup needs Chrome or Edge on a computer. Use Export and the backup reminder instead.",
     "noneHint": "Choose a folder on a USB drive or a cloud folder (Google Drive, OneDrive, Dropbox). On the same computer disk it won't protect you if the disk fails.",
     "chooseFolder": "Choose backup folder",
+    "chooseAutoFile": "Choose auto-save file",
+    "autoFileConnected": "Auto-save file \"{name}\" connected.",
     "needsPermissionTitle": "Click to resume automatic backup to {name}",
     "needsPermissionHint": "Browsers ask again after restart; this is normal.",
     "resume": "Resume",
@@ -2794,18 +2796,18 @@
         "calloutText": "Save your exported JSON file on a USB flash drive or inside a Google Drive / OneDrive folder — not only in Downloads."
       },
       "step3": {
-        "shortTitle": "3. Backup Folder",
-        "title": "Automatic Backup Folder Sync (Desktop)",
-        "tag": "Zero-Effort Sync",
-        "description": "On Chromium desktop browsers (Chrome / Edge), pick a backup folder once on a USB drive or cloud-synced directory. Shortly after any data edit, the app silently writes updated backups there.",
+        "shortTitle": "3. Auto-Save",
+        "title": "Automatic Folder or Dedicated Auto-Save File (Desktop)",
+        "tag": "Separate From Manual Export",
+        "description": "On Chrome or Edge desktop, pick either a Backup Folder or a single Auto-Save File ([center-name]-autosave-[year].json). After every save, the app silently updates it — while keeping your manual [center-name]-[year].json checkpoint untouched.",
         "points": [
-          "Writes center-backup-latest.json plus daily snapshots (30 days kept) and rolling versioned snapshots (20 kept).",
-          "Verifies every file size immediately after writing so partial or failed writes are caught.",
-          "Because Chrome resets folder permissions after browser restarts, a one-click Resume prompt lets you re-authorize in seconds.",
-          "Cloud-synced folders (Google Drive, OneDrive, Dropbox) automatically mirror your backups off the computer."
+          "Choose a Backup Folder (writes center-backup-latest.json + 30 daily + 20 versioned files) OR a single Auto-Save File ([center-name]-autosave-[year].json).",
+          "Auto-save updates 5 seconds after any edit, separate from Export All Data ([center-name]-[year].json) so accidental changes never overwrite your manual checkpoint.",
+          "Because Chrome resets file/folder permissions after restarts, a one-click Resume button re-enables auto-saving in seconds.",
+          "Saving into a USB drive or cloud-synced folder (Google Drive, OneDrive, Dropbox) mirrors your backups off the computer."
         ],
-        "calloutTitle": "Security Note",
-        "calloutText": "Backup JSON files are not encrypted — keep your backup folder private and access-controlled."
+        "calloutTitle": "Why Separate Manual & Auto Files?",
+        "calloutText": "Keeping manual [center-name]-[year].json separate from [center-name]-autosave-[year].json means a mistake or bad import never overwrites your last known-good manual backup."
       },
       "step4": {
         "shortTitle": "4. Restore & Audit",

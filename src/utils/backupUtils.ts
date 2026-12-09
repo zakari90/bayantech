@@ -42,11 +42,11 @@ export async function performDatabaseExportGeneric(db: any, prefix: string = "da
 
 // Version-specific helpers
 import { localDb as proDb } from "@/lib/dexie/dbSchema";
-import { getDb } from "@/freelib/dexie/dbSchema";
 import { folderSettingsDb } from "@/freelib/backup/folderBackup";
 import {
   BackupAppId,
   buildBackup,
+  resolveCenterBackupFilename,
   triggerJsonDownload,
 } from "@/freelib/backup/backupFormat";
 
@@ -54,37 +54,6 @@ const EXPORT_FILE_KEY_PREFIX = "exportFile_";
 
 function hasSaveFilePicker(): boolean {
   return typeof window !== "undefined" && "showSaveFilePicker" in window;
-}
-
-function sanitizeFileSlug(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[\\/:*?"<>|\s]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-async function resolveCenterBackupFilename(
-  app: BackupAppId,
-  backupTables: Record<string, any[]>,
-): Promise<string> {
-  const year = new Date().getFullYear();
-  let centerRows = backupTables.centers;
-  if (!centerRows) {
-    try {
-      centerRows = await getDb().table("centers").toArray();
-    } catch {
-      centerRows = [];
-    }
-  }
-  const activeCenter =
-    centerRows.find((c: any) => !c?.deletedAt && c?.name?.trim()) ??
-    centerRows.find((c: any) => c?.name?.trim());
-  const centerSlug = sanitizeFileSlug(activeCenter?.name || "") || "center";
-  return app === "center-schedule"
-    ? `${centerSlug}-schedule-${year}.json`
-    : `${centerSlug}-${year}.json`;
 }
 
 async function writeTextToFileHandle(handle: any, text: string): Promise<void> {

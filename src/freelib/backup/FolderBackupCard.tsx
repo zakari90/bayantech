@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   AlertTriangle,
   CheckCircle2,
+  FileJson,
   FolderOpen,
   FolderSync,
   HardDrive,
@@ -16,6 +17,13 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import {
+  chooseAutoSaveFile,
+  disableAutoSaveFile,
+  getAutoSaveFileState,
+  isAutoSaveFileSupported,
+  reauthorizeAutoSaveFile,
+} from "./autoSaveFile";
 import {
   chooseBackupFolder,
   disableFolderBackup,
@@ -48,13 +56,20 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
   const [mounted, setMounted] = useState(false);
   const [folderState, setFolderState] = useState<FolderState>("unsupported");
   const [folderName, setFolderName] = useState<string | undefined>(undefined);
+  const [autoFileState, setAutoFileState] = useState<FolderState>("unsupported");
+  const [autoFileName, setAutoFileName] = useState<string | undefined>(undefined);
   const [isBusy, setIsBusy] = useState(false);
   const [pickerError, setPickerError] = useState<string | null>(null);
 
   const refreshState = useCallback(async () => {
-    const res = await getFolderState();
-    setFolderState(res.state);
-    setFolderName(res.name);
+    const [folderRes, fileRes] = await Promise.all([
+      getFolderState(),
+      getAutoSaveFileState("center-free"),
+    ]);
+    setFolderState(folderRes.state);
+    setFolderName(folderRes.name);
+    setAutoFileState(fileRes.state);
+    setAutoFileName(fileRes.name);
   }, []);
 
   useEffect(() => {
@@ -98,10 +113,40 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
     }
   };
 
+  const handleChooseAutoFile = async () => {
+    setPickerError(null);
+    setIsBusy(true);
+    try {
+      const name = await chooseAutoSaveFile("center-free");
+      setAutoFileName(name);
+      setAutoFileState("ready");
+      await requestFolderBackup("manual");
+      toast.success(t("autoFileConnected", { name }));
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+      setPickerError(t("pickerRestrictedError"));
+      toast.error(t("pickerRestrictedError"));
+    } finally {
+      setIsBusy(false);
+      await refreshState();
+    }
+  };
+
+  const usingAutoFile =
+    folderState === "none" &&
+    (autoFileState === "ready" || autoFileState === "needs-permission");
+
+  const activeState: FolderState = usingAutoFile ? autoFileState : folderState;
+  const activeName = usingAutoFile ? autoFileName : folderName;
+
   const handleResume = async () => {
     setIsBusy(true);
     try {
-      const ok = await reauthorizeFolder();
+      const ok = usingAutoFile
+        ? await reauthorizeAutoSaveFile("center-free")
+        : await reauthorizeFolder();
       if (ok) {
         await refreshState();
         await requestFolderBackup("manual");
@@ -125,7 +170,11 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
   const handleTurnOff = async () => {
     setIsBusy(true);
     try {
-      await disableFolderBackup();
+      if (usingAutoFile) {
+        await disableAutoSaveFile("center-free");
+      } else {
+        await disableFolderBackup();
+      }
       setPickerError(null);
       await refreshState();
       toast.info(t("turnedOff"));
@@ -135,13 +184,13 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
   };
 
   const effectivePermissionNeeded =
-    folderState === "needs-permission" ||
-    (folderState === "ready" &&
+    activeState === "needs-permission" ||
+    (activeState === "ready" &&
       snap.ok === false &&
       snap.reason === "PERMISSION");
 
   const effectiveWriteFailed =
-    folderState === "ready" &&
+    activeState === "ready" &&
     snap.ok === false &&
     snap.reason === "WRITE_FAILED";
 
@@ -150,7 +199,7 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
       className={cn("w-full space-y-1.5", className)}
       dir={isRtl ? "rtl" : "ltr"}
     >
-      {folderState === "unsupported" ? (
+      {activeState === "unsupported" ? (
         <Alert className="border-border/70 bg-muted/40">
           <HardDrive className="h-4 w-4 text-muted-foreground" />
           <AlertTitle className="text-xs sm:text-sm font-semibold">
@@ -160,7 +209,7 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
             {t("unsupported")}
           </AlertDescription>
         </Alert>
-      ) : folderState === "none" ? (
+      ) : activeState === "none" ? (
         <div className="rounded-lg border border-border/70 bg-card p-3 sm:p-4 space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
@@ -170,21 +219,36 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
               </div>
               <p className="text-xs text-muted-foreground">{t("noneHint")}</p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleChooseFolder}
-              disabled={isBusy}
-              className="gap-1.5 shrink-0 cursor-pointer self-start sm:self-center"
-            >
-              {isBusy ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <FolderOpen className="h-3.5 w-3.5" />
+            <div className="flex flex-wrap gap-2 shrink-0 self-start sm:self-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleChooseFolder}
+                disabled={isBusy}
+                className="gap-1.5 cursor-pointer"
+              >
+                {isBusy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <FolderOpen className="h-3.5 w-3.5" />
+                )}
+                <span>{t("chooseFolder")}</span>
+              </Button>
+              {isAutoSaveFileSupported() && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleChooseAutoFile}
+                  disabled={isBusy}
+                  className="gap-1.5 cursor-pointer"
+                >
+                  <FileJson className="h-3.5 w-3.5" />
+                  <span>{t("chooseAutoFile")}</span>
+                </Button>
               )}
-              <span>{t("chooseFolder")}</span>
-            </Button>
+            </div>
           </div>
           {pickerError && (
             <Alert variant="destructive" className="py-2">
@@ -200,7 +264,7 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
             <div>
               <AlertTitle className="text-xs sm:text-sm font-semibold">
-                {t("needsPermissionTitle", { name: folderName || "" })}
+                {t("needsPermissionTitle", { name: activeName || "" })}
               </AlertTitle>
               <AlertDescription className="text-xs text-amber-900/90 dark:text-amber-200/90">
                 {t("needsPermissionHint")}
@@ -292,7 +356,7 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
             <div>
               <AlertTitle className="text-xs sm:text-sm font-semibold">
                 {t("readyStatus", {
-                  name: folderName || "",
+                  name: activeName || "",
                   time: formatTime(snap.lastSuccessAt),
                 })}
               </AlertTitle>
@@ -322,7 +386,7 @@ export function FolderBackupCard({ className }: FolderBackupCardProps) {
                 type="button"
                 size="sm"
                 variant="ghost"
-                onClick={handleChooseFolder}
+                onClick={usingAutoFile ? handleChooseAutoFile : handleChooseFolder}
                 disabled={isBusy}
                 className="h-8 text-xs cursor-pointer"
               >

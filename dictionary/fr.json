@@ -2690,6 +2690,8 @@
     "unsupported": "La sauvegarde automatique dans un dossier nécessite Chrome ou Edge sur ordinateur. Utilisez l'exportation et le rappel de sauvegarde à la place.",
     "noneHint": "Choisissez un dossier sur une clé USB ou un dossier cloud (Google Drive, OneDrive, Dropbox). Sur le même disque, cela ne protège pas en cas de panne.",
     "chooseFolder": "Choisir un dossier",
+    "chooseAutoFile": "Choisir un fichier auto",
+    "autoFileConnected": "Fichier de sauvegarde auto « {name} » connecté.",
     "needsPermissionTitle": "Cliquez pour reprendre la sauvegarde vers {name}",
     "needsPermissionHint": "Les navigateurs redemandent l'autorisation après un redémarrage ; c'est normal.",
     "resume": "Reprendre",
@@ -2764,18 +2766,18 @@
         "calloutText": "Placez le fichier JSON sur une clé USB ou dans un dossier Google Drive / OneDrive — pas uniquement dans Téléchargements."
       },
       "step3": {
-        "shortTitle": "3. Dossier auto",
-        "title": "Dossier de sauvegarde automatique (Ordinateur)",
-        "tag": "Synchronisation continue",
-        "description": "Sur Chrome ou Edge ordinateur, sélectionnez un dossier sur clé USB ou dossier cloud une fois : après chaque modification, l'application y écrit automatiquement vos sauvegardes.",
+        "shortTitle": "3. Sauvegarde auto",
+        "title": "Dossier automatique ou Fichier auto-save dédié (Ordinateur)",
+        "tag": "Séparé de l'export manuel",
+        "description": "Sur Chrome ou Edge ordinateur, choisissez un dossier de sauvegarde ou un fichier auto-save ([center-name]-autosave-[year].json). Il est mis à jour après chaque enregistrement sans jamais écraser votre export manuel ([center-name]-[year].json).",
         "points": [
-          "Écrit center-backup-latest.json ainsi que des sauvegardes quotidiennes (30 jours) et horodatées (20 versions).",
-          "Vérifie la taille du fichier juste après chaque écriture pour garantir l'intégrité.",
-          "Après un redémarrage du navigateur, un clic sur Reprendre réactive l'accès au dossier.",
-          "Les dossiers Google Drive, OneDrive ou Dropbox synchronisent vos sauvegardes hors de l'ordinateur."
+          "Choisissez un dossier (center-backup-latest.json + 30 copies quotidiennes + 20 versions) ou un seul fichier auto-save ([center-name]-autosave-[year].json).",
+          "La sauvegarde automatique s'exécute 5 secondes après chaque modification, séparée d'Exporter toutes les données pour protéger votre point de contrôle manuel.",
+          "Après un redémarrage du navigateur, un clic sur Reprendre réactive l'accès automatique.",
+          "Enregistrez sur clé USB ou dossier cloud (Google Drive, OneDrive, Dropbox) pour protéger vos données hors de l'ordinateur."
         ],
-        "calloutTitle": "Confidentialité",
-        "calloutText": "Les fichiers JSON ne sont pas chiffrés ; gardez votre dossier de sauvegarde privé."
+        "calloutTitle": "Pourquoi séparer manuel et automatique ?",
+        "calloutText": "Séparer [center-name]-[year].json (manuel) de [center-name]-autosave-[year].json (auto) évite qu'une erreur ou un mauvais import n'écrase votre dernière sauvegarde manuelle saine."
       },
       "step4": {
         "shortTitle": "4. Restauration",

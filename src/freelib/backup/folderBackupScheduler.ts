@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Dexie from "dexie";
 import { log, registerDiag } from "@/freelib/diag";
+import { isScheduleDatabaseCreated } from "@/freelib/dexie/scheduleDb";
 import { buildBackup } from "./backupFormat";
 import { markBackupDone } from "./backupStatus";
+import { getAutoSaveFileState, syncAutoSaveFile } from "./autoSaveFile";
 import {
   getFolderState,
   isFolderReadyCached,
@@ -128,14 +130,30 @@ async function performSingleWrite(
         dirtyAfterWrite = false;
 
         try {
-          const folder = await getFolderState();
-          if (folder.state !== "ready") {
-            const errCode =
-              folder.state === "needs-permission"
-                ? "PERMISSION"
-                : folder.state === "unsupported"
-                  ? "UNSUPPORTED"
-                  : "NO_FOLDER";
+          const [folder, autoFile, scheduleAutoFile] = await Promise.all([
+            getFolderState(),
+            getAutoSaveFileState("center-free"),
+            getAutoSaveFileState("center-schedule"),
+          ]);
+
+          const hasReadyTarget =
+            folder.state === "ready" ||
+            autoFile.state === "ready" ||
+            scheduleAutoFile.state === "ready";
+
+          if (!hasReadyTarget) {
+            const needsPermission =
+              folder.state === "needs-permission" ||
+              autoFile.state === "needs-permission" ||
+              scheduleAutoFile.state === "needs-permission";
+            const allUnsupported =
+              folder.state === "unsupported" &&
+              autoFile.state === "unsupported";
+            const errCode = needsPermission
+              ? "PERMISSION"
+              : allUnsupported
+                ? "UNSUPPORTED"
+                : "NO_FOLDER";
             updateSnapshot({
               ok: false,
               reason: errCode,
@@ -147,11 +165,25 @@ async function performSingleWrite(
 
           log("FOLDER", "write start", { reason: currentReason });
           const payload = await buildBackup("center-free");
-          await writeFolderBackup(payload);
 
-          // Call markBackupDone("folder") ONLY AFTER writeFolderBackup verified all writes
+          if (folder.state === "ready") {
+            await writeFolderBackup(payload);
+          }
+
+          if (autoFile.state === "ready") {
+            await syncAutoSaveFile("center-free", payload);
+          }
+
+          if (
+            scheduleAutoFile.state === "ready" &&
+            (await isScheduleDatabaseCreated())
+          ) {
+            await syncAutoSaveFile("center-schedule");
+          }
+
+          // Call markBackupDone ONLY AFTER verified writes succeed
           const doneAt = Date.now();
-          markBackupDone("folder");
+          markBackupDone(folder.state === "ready" ? "folder" : "auto-file");
           try {
             if (typeof localStorage !== "undefined") {
               localStorage.setItem(FOLDER_LAST_SUCCESS_KEY, String(doneAt));
@@ -245,10 +277,14 @@ export function requestFolderBackup(
 
 export async function runStartupCatchUp(): Promise<boolean> {
   try {
-    const folder = await getFolderState();
+    const [folder, autoFile] = await Promise.all([
+      getFolderState(),
+      getAutoSaveFileState("center-free"),
+    ]);
     const lastChangeAt = readStoredTimestamp(LAST_CHANGE_AT_KEY) ?? 0;
     const lastBackupAt = readStoredTimestamp(FOLDER_LAST_SUCCESS_KEY) ?? 0;
-    const shouldRun = folder.state === "ready" && lastChangeAt > lastBackupAt;
+    const anyReady = folder.state === "ready" || autoFile.state === "ready";
+    const shouldRun = anyReady && lastChangeAt > lastBackupAt;
 
     log("FOLDER", "startup catch-up decision", {
       lastChangeAt,

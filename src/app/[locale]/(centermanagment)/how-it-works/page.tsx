@@ -32,6 +32,7 @@ import {
   type PersistStatus,
 } from "@/freelib/storage/persist";
 import { getLastBackupAt } from "@/freelib/backup/backupStatus";
+import { getAutoSaveFileState } from "@/freelib/backup/autoSaveFile";
 import { getFolderState, type FolderState } from "@/freelib/backup/folderBackup";
 
 export default function CenterHowItWorksPage() {
@@ -58,8 +59,18 @@ export default function CenterHowItWorksPage() {
       if (mounted) setPersistStatus(status);
     });
 
-    getFolderState().then((info) => {
-      if (mounted) setFolderInfo(info);
+    Promise.all([
+      getFolderState(),
+      getAutoSaveFileState("center-free"),
+    ]).then(([folder, autoFile]) => {
+      if (!mounted) return;
+      if (folder.state !== "none" && folder.state !== "unsupported") {
+        setFolderInfo(folder);
+      } else if (autoFile.state !== "none" && autoFile.state !== "unsupported") {
+        setFolderInfo(autoFile);
+      } else {
+        setFolderInfo(folder);
+      }
     });
 
     return () => {

@@ -103,6 +103,40 @@ export async function buildBackup(
   return backup;
 }
 
+export function sanitizeFileSlug(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[\\/:*?"<>|\s]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export async function resolveCenterBackupFilename(
+  app: BackupAppId,
+  backupTables?: Record<string, any[]>,
+  tag?: string,
+): Promise<string> {
+  const year = new Date().getFullYear();
+  let centerRows = backupTables?.centers;
+  if (!centerRows) {
+    try {
+      centerRows = await getDb().table("centers").toArray();
+    } catch {
+      centerRows = [];
+    }
+  }
+  const activeCenter =
+    centerRows.find((c: any) => !c?.deletedAt && c?.name?.trim()) ??
+    centerRows.find((c: any) => c?.name?.trim());
+  const centerSlug = sanitizeFileSlug(activeCenter?.name || "") || "center";
+  const parts = [centerSlug];
+  if (app === "center-schedule") parts.push("schedule");
+  if (tag) parts.push(tag);
+  parts.push(String(year));
+  return `${parts.join("-")}.json`;
+}
+
 export function triggerJsonDownload(data: unknown, filename: string): number {
   const jsonString =
     typeof data === "string" ? data : JSON.stringify(data, null, 2);
