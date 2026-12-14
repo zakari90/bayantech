@@ -4,7 +4,11 @@ import { log, registerDiag } from "@/freelib/diag";
 import { isScheduleDatabaseCreated } from "@/freelib/dexie/scheduleDb";
 import { buildBackup } from "./backupFormat";
 import { markBackupDone } from "./backupStatus";
-import { getAutoSaveFileState, syncAutoSaveFile } from "./autoSaveFile";
+import {
+  getAutoSaveFileState,
+  isAutoSaveFileReadyCached,
+  syncAutoSaveFile,
+} from "./autoSaveFile";
 import {
   getFolderState,
   isFolderReadyCached,
@@ -24,6 +28,7 @@ export interface FolderBackupStoreSnapshot {
   ok: boolean | null;
   at?: number;
   reason?: string;
+  targetName?: string;
   message?: string;
   lastSuccessAt: number | null;
   lastFailureAt: number | null;
@@ -165,13 +170,18 @@ async function performSingleWrite(
 
           log("FOLDER", "write start", { reason: currentReason });
           const payload = await buildBackup("center-free");
+          let targetName: string | undefined;
 
           if (folder.state === "ready") {
             await writeFolderBackup(payload);
+            targetName = "center-backup-latest.json";
           }
 
           if (autoFile.state === "ready") {
-            await syncAutoSaveFile("center-free", payload);
+            const res = await syncAutoSaveFile("center-free", payload);
+            if (res.written && res.name) {
+              targetName = res.name;
+            }
           }
 
           if (
@@ -197,6 +207,7 @@ async function performSingleWrite(
             ok: true,
             at: doneAt,
             reason: currentReason,
+            targetName,
             message: undefined,
             lastSuccessAt: doneAt,
           });
@@ -325,7 +336,7 @@ let hookCounterWindowSec = 0;
 let hookCounterInSec = 0;
 
 function recordHookTrigger(tableName: string, op: string) {
-  if (!isFolderReadyCached()) return;
+  if (!isFolderReadyCached() && !isAutoSaveFileReadyCached()) return;
 
   const sec = Math.floor(Date.now() / 1000);
   if (sec !== hookCounterWindowSec) {

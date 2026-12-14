@@ -2692,6 +2692,7 @@
     "chooseFolder": "Choisir un dossier",
     "chooseAutoFile": "Choisir un fichier auto",
     "autoFileConnected": "Fichier de sauvegarde auto « {name} » connecté.",
+    "autoSavedToast": "Sauvegarde enregistrée localement dans {filename}",
     "needsPermissionTitle": "Cliquez pour reprendre la sauvegarde vers {name}",
     "needsPermissionHint": "Les navigateurs redemandent l'autorisation après un redémarrage ; c'est normal.",
     "resume": "Reprendre",

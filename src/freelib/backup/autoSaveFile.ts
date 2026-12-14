@@ -9,6 +9,12 @@ import { type FolderState, folderSettingsDb } from "./folderBackup";
 
 const AUTO_SAVE_FILE_KEY_PREFIX = "autoSaveFile_";
 
+let cachedAutoFileReady: boolean | null = null;
+
+export function isAutoSaveFileReadyCached(): boolean {
+  return cachedAutoFileReady === true;
+}
+
 function getAutoSaveKey(app: BackupAppId): string {
   return `${AUTO_SAVE_FILE_KEY_PREFIX}${app}`;
 }
@@ -43,6 +49,7 @@ export async function chooseAutoSaveFile(
   await folderSettingsDb
     .table("kv")
     .put({ key: getAutoSaveKey(app), handle });
+  cachedAutoFileReady = true;
   log("AUTOFILE", "chosen", { app, name: handle.name });
   return handle.name;
 }
@@ -51,19 +58,23 @@ export async function getAutoSaveFileState(
   app: BackupAppId = "center-free",
 ): Promise<{ state: FolderState; name?: string }> {
   if (!isAutoSaveFileSupported()) {
+    cachedAutoFileReady = false;
     return { state: "unsupported" };
   }
   try {
     const rec = await folderSettingsDb.table("kv").get(getAutoSaveKey(app));
     if (!rec?.handle) {
+      cachedAutoFileReady = false;
       return { state: "none" };
     }
     const perm = await rec.handle.queryPermission({ mode: "readwrite" });
+    cachedAutoFileReady = perm === "granted";
     return {
       state: perm === "granted" ? "ready" : "needs-permission",
       name: rec.handle.name,
     };
   } catch {
+    cachedAutoFileReady = false;
     return { state: "none" };
   }
 }
@@ -72,9 +83,13 @@ export async function reauthorizeAutoSaveFile(
   app: BackupAppId = "center-free",
 ): Promise<boolean> {
   const rec = await folderSettingsDb.table("kv").get(getAutoSaveKey(app));
-  if (!rec?.handle) return false;
+  if (!rec?.handle) {
+    cachedAutoFileReady = false;
+    return false;
+  }
   const perm = await rec.handle.requestPermission({ mode: "readwrite" });
   const ok = perm === "granted";
+  cachedAutoFileReady = ok;
   log("AUTOFILE", "reauthorize", { app, ok });
   return ok;
 }
@@ -83,6 +98,7 @@ export async function disableAutoSaveFile(
   app: BackupAppId = "center-free",
 ): Promise<void> {
   await folderSettingsDb.table("kv").delete(getAutoSaveKey(app));
+  cachedAutoFileReady = false;
   log("AUTOFILE", "disabled", { app });
 }
 

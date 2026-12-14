@@ -24,6 +24,7 @@ import { useAuth } from "@/freelib/context/freeauthContext";
 import { useAutoBackup } from "@/hooks/useAutoBackup";
 import { markBackupDone } from "@/freelib/backup/backupStatus";
 import { initFolderBackupSync } from "@/freelib/backup/folderBackupScheduler";
+import { useAutoBackupToast } from "@/freelib/backup/useAutoBackupToast";
 import { useCacheStatusStore } from "@/stores/useCacheStatusStore";
 import {
   performFreeAutoBackup,
@@ -82,6 +83,8 @@ export default function AdminLayoutClient({
     setMounted(true);
     initFolderBackupSync();
   }, []);
+
+  useAutoBackupToast();
 
   useEffect(() => {
     if (!mounted || isLoading) return;

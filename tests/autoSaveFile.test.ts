@@ -11,6 +11,7 @@ import * as backupFormat from "@/freelib/backup/backupFormat";
 import * as backupStatus from "@/freelib/backup/backupStatus";
 import { folderSettingsDb } from "@/freelib/backup/folderBackup";
 import {
+  getFolderBackupSnapshot,
   requestFolderBackup,
   resetSchedulerStateForTest,
 } from "@/freelib/backup/folderBackupScheduler";
@@ -100,26 +101,34 @@ describe("safer auto-save file sync", () => {
       }),
     );
 
-    // Simulate a save and trigger debounced sync
-    await db.students.put({
-      id: "stu-auto-1",
-      name: "Amine",
-      email: "amine@example.com",
-      phone: "0600000001",
+    // Simulate a real Dexie save (subject insert) and verify the Dexie hook itself triggers the debounced save
+    localStorage.setItem("folder_backup_delay_ms", "20");
+    await db.subjects.put({
+      id: "sub-auto-1",
+      centerId: "center-1",
+      name: "Math",
       grade: "11",
+      price: 200,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
 
-    vi.useFakeTimers();
-    await requestFolderBackup("debounce");
-    await vi.advanceTimersByTimeAsync(5010);
-    vi.useRealTimers();
-
-    expect(autoHandle.createWritableSpy).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(autoHandle.getContent()).tables.students).toHaveLength(1);
+    await vi.waitFor(
+      () => {
+        expect(autoHandle.createWritableSpy).toHaveBeenCalledTimes(1);
+      },
+      { timeout: 2000 },
+    );
+    localStorage.removeItem("folder_backup_delay_ms");
+    expect(JSON.parse(autoHandle.getContent()).tables.subjects).toHaveLength(1);
     expect(manualHandle.createWritableSpy).not.toHaveBeenCalled();
     expect(markSpy).toHaveBeenCalledWith("auto-file");
+    expect(getFolderBackupSnapshot()).toEqual(
+      expect.objectContaining({
+        ok: true,
+        targetName: `noor-center-autosave-${fixedYear}.json`,
+      }),
+    );
   });
 
   it("skips silently without downloading when permission is needs-permission", async () => {

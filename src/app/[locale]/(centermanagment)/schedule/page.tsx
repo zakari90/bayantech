@@ -39,6 +39,7 @@ import { useAutoBackup } from "@/hooks/useAutoBackup";
 import { BackupReminderBanner } from "@/freelib/backup/BackupReminderBanner";
 import { FolderBackupCard } from "@/freelib/backup/FolderBackupCard";
 import { initFolderBackupSync } from "@/freelib/backup/folderBackupScheduler";
+import { useAutoBackupToast } from "@/freelib/backup/useAutoBackupToast";
 import { markBackupDone } from "@/freelib/backup/backupStatus";
 import { useCacheStatusStore } from "@/stores/useCacheStatusStore";
 import { performCombinedScheduleBackup } from "@/utils/backupUtils";
@@ -196,6 +197,8 @@ function SchedulePageContent() {
   useEffect(() => {
     initFolderBackupSync();
   }, []);
+
+  useAutoBackupToast();
 
   useEffect(() => {
     hasRealScheduleData()

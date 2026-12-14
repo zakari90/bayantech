@@ -125,30 +125,6 @@ export default function SaaSMarketingPage() {
             <a href="#services" className="hover:text-white transition-colors">
               {t("navServices")}
             </a>
-            <button
-              type="button"
-              onClick={() => openDetailTab("center")}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              {t("navCenter")}
-            </button>
-            <button
-              type="button"
-              onClick={() => openDetailTab("water")}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              {t("navWater")}
-            </button>
-            <button
-              type="button"
-              onClick={() => openDetailTab("tools")}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              {t("navTools")}
-            </button>
-            <Link href="/about" className="hover:text-white transition-colors">
-              {t("navAbout")}
-            </Link>
             <a href="#contact" className="hover:text-white transition-colors">
               {t("navContact")}
             </a>
@@ -181,34 +157,6 @@ export default function SaaSMarketingPage() {
             >
               {t("navServices")}
             </a>
-            <button
-              type="button"
-              onClick={() => openDetailTab("center")}
-              className="block w-full text-start py-2 text-sm font-medium text-slate-300 hover:text-white"
-            >
-              {t("navCenter")}
-            </button>
-            <button
-              type="button"
-              onClick={() => openDetailTab("water")}
-              className="block w-full text-start py-2 text-sm font-medium text-slate-300 hover:text-white"
-            >
-              {t("navWater")}
-            </button>
-            <button
-              type="button"
-              onClick={() => openDetailTab("tools")}
-              className="block w-full text-start py-2 text-sm font-medium text-slate-300 hover:text-white"
-            >
-              {t("navTools")}
-            </button>
-            <Link
-              href="/about"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-medium text-slate-300 hover:text-white"
-            >
-              {t("navAbout")}
-            </Link>
             <a
               href="#contact"
               onClick={() => setMobileMenuOpen(false)}

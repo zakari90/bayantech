@@ -2722,6 +2722,7 @@
     "chooseFolder": "Choose backup folder",
     "chooseAutoFile": "Choose auto-save file",
     "autoFileConnected": "Auto-save file \"{name}\" connected.",
+    "autoSavedToast": "Backup saved locally to {filename}",
     "needsPermissionTitle": "Click to resume automatic backup to {name}",
     "needsPermissionHint": "Browsers ask again after restart; this is normal.",
     "resume": "Resume",
