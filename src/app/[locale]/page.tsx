@@ -184,14 +184,14 @@ export default function SaaSMarketingPage() {
 
       {/* 3-Service Showcase Section */}
       <section id="services" className="relative z-10 py-10 px-6 max-w-7xl mx-auto scroll-mt-20">
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 -mx-6 px-6 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 md:overflow-visible items-stretch [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {/* Service 1: Educational Center Management */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="relative p-7 rounded-3xl bg-linear-to-br from-indigo-950/50 via-slate-900/70 to-violet-950/30 border border-indigo-500/30 backdrop-blur-xl shadow-[0_0_40px_rgba(79,70,229,0.12)] hover:border-indigo-400/50 transition-all flex flex-col justify-between"
+            className="relative shrink-0 w-full snap-center md:w-auto p-7 rounded-3xl bg-linear-to-br from-indigo-950/50 via-slate-900/70 to-violet-950/30 border border-indigo-500/30 backdrop-blur-xl shadow-[0_0_40px_rgba(79,70,229,0.12)] hover:border-indigo-400/50 transition-all flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center justify-between gap-3 mb-5">
@@ -258,7 +258,7 @@ export default function SaaSMarketingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="relative p-7 rounded-3xl bg-linear-to-br from-cyan-950/50 via-slate-900/70 to-blue-950/30 border border-cyan-500/30 backdrop-blur-xl shadow-[0_0_40px_rgba(6,182,212,0.12)] hover:border-cyan-400/50 transition-all flex flex-col justify-between"
+            className="relative shrink-0 w-full snap-center md:w-auto p-7 rounded-3xl bg-linear-to-br from-cyan-950/50 via-slate-900/70 to-blue-950/30 border border-cyan-500/30 backdrop-blur-xl shadow-[0_0_40px_rgba(6,182,212,0.12)] hover:border-cyan-400/50 transition-all flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center justify-between gap-3 mb-5">
@@ -325,7 +325,7 @@ export default function SaaSMarketingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="relative p-7 rounded-3xl bg-linear-to-br from-emerald-950/45 via-slate-900/70 to-teal-950/30 border border-emerald-500/30 backdrop-blur-xl shadow-[0_0_40px_rgba(16,185,129,0.12)] hover:border-emerald-400/50 transition-all flex flex-col justify-between md:col-span-2 lg:col-span-1"
+            className="relative shrink-0 w-full snap-center md:w-auto p-7 rounded-3xl bg-linear-to-br from-emerald-950/45 via-slate-900/70 to-teal-950/30 border border-emerald-500/30 backdrop-blur-xl shadow-[0_0_40px_rgba(16,185,129,0.12)] hover:border-emerald-400/50 transition-all flex flex-col justify-between md:col-span-2 lg:col-span-1"
           >
             <div>
               <div className="flex items-center justify-between gap-3 mb-5">
