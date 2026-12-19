@@ -39,7 +39,11 @@ import {
 } from "lucide-react";
 import { getDb } from "@/freelib/dexie/dbSchema";
 import { useAuth } from "@/freelib/context/freeauthContext";
-import { hasRealCenterData, seedCenterDemoData } from "@/freelib/seedDemoData";
+import {
+  hasRealCenterData,
+  hasRealScheduleData,
+  seedCenterDemoData,
+} from "@/freelib/seedDemoData";
 import type {
   User,
   Teacher,
@@ -56,8 +60,7 @@ import PageHeader from "./page-header";
 import { toast } from "sonner";
 import { useAutoBackup } from "@/hooks/useAutoBackup";
 import { performFreeAutoBackup, performFreeDatabaseExport } from "@/utils/backupUtils";
-import { BackupReminderBanner } from "@/freelib/backup/BackupReminderBanner";
-import { FolderBackupCard } from "@/freelib/backup/FolderBackupCard";
+import { BackupStatusDropdown } from "@/freelib/backup/BackupStatusDropdown";
 import { markBackupDone } from "@/freelib/backup/backupStatus";
 import { isActive } from "@/freelib/dexie/softDelete";
 import { SafeImportDialog } from "@/freelib/backup/SafeImportDialog";
@@ -566,7 +569,11 @@ export function AllTablesViewer() {
       counts[key] = data.length;
     }
     setTableCounts(counts);
-    setHasRealData(await hasRealCenterData());
+    const [hasCenter, hasSchedule] = await Promise.all([
+      hasRealCenterData(),
+      hasRealScheduleData(),
+    ]);
+    setHasRealData(hasCenter || hasSchedule);
   };
 
   // Load counts for all tables
@@ -702,6 +709,10 @@ export function AllTablesViewer() {
           <PageHeader title={t("title")} subtitle={t("description")} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <BackupStatusDropdown
+            runExport={performFreeDatabaseExport}
+            hideQuietBackupButton
+          />
           {!hasRealData && (
             <Button
               onClick={() => setDemoDialogOpen(true)}
@@ -741,14 +752,6 @@ export function AllTablesViewer() {
             {isLoading ? t("exportButton.loading") : t("exportButton.default")}
           </Button>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        <BackupReminderBanner
-          runExport={performFreeDatabaseExport}
-          hideQuietBackupButton
-        />
-        <FolderBackupCard />
       </div>
 
       {lastImportSummary && (

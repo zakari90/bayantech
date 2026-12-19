@@ -31,13 +31,13 @@ import {
   timeTableActions,
 } from "@/freelib/dexie/scheduleDb";
 import {
+  hasRealCenterData,
   hasRealScheduleData,
   hasScheduleData,
   seedScheduleDemoData,
 } from "@/freelib/seedDemoData";
 import { useAutoBackup } from "@/hooks/useAutoBackup";
-import { BackupReminderBanner } from "@/freelib/backup/BackupReminderBanner";
-import { FolderBackupCard } from "@/freelib/backup/FolderBackupCard";
+import { BackupStatusDropdown } from "@/freelib/backup/BackupStatusDropdown";
 import { initFolderBackupSync } from "@/freelib/backup/folderBackupScheduler";
 import { useAutoBackupToast } from "@/freelib/backup/useAutoBackupToast";
 import { markBackupDone } from "@/freelib/backup/backupStatus";
@@ -201,17 +201,15 @@ function SchedulePageContent() {
   useAutoBackupToast();
 
   useEffect(() => {
-    hasRealScheduleData()
-      .then(setHasRealData)
+    Promise.all([hasRealCenterData(), hasRealScheduleData()])
+      .then(([hasCenter, hasSchedule]) =>
+        setHasRealData(hasCenter || hasSchedule),
+      )
       .catch(() => setHasRealData(false));
   }, [refreshKey]);
 
   return (
     <div className="container mx-auto p-4 sm:p-6 space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        <BackupReminderBanner runExport={performCombinedScheduleBackup} />
-        <FolderBackupCard />
-      </div>
       <Tabs
         value={activeTab}
         onValueChange={handleTabChange}
@@ -229,6 +227,7 @@ function SchedulePageContent() {
           </TabsList>
 
           <div className="flex hover:cursor-pointer items-center gap-2">
+            <BackupStatusDropdown runExport={performCombinedScheduleBackup} />
             {!hasRealData && (
               <Button
                 variant="outline"

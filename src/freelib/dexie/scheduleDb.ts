@@ -109,6 +109,11 @@ export function getScheduleDb(): ScheduleDatabase {
   return _scheduleDb;
 }
 
+/** True once the schedule database has been opened/used in this session. */
+export function isScheduleDbInitialized(): boolean {
+  return _scheduleDb !== null;
+}
+
 export function closeScheduleDb(): void {
   if (_scheduleDb) {
     _scheduleDb.close();

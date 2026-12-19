@@ -129,14 +129,25 @@ export async function prune(
   });
 }
 
-const VERSION_GAP_MS = 30 * 60 * 1000;
-let lastVersionAt = 0;
-
-export function resetFolderVersionTimer(): void {
-  lastVersionAt = 0;
+/**
+ * Distinct file prefixes so center data and schedule data never share a
+ * filename when backed up into the same folder.
+ */
+export function getFolderBackupPrefix(app: string = "center-free"): string {
+  return app === "center-schedule" ? "center-schedule-backup" : "center-backup";
 }
 
-export async function writeFolderBackup(payload: object): Promise<void> {
+const VERSION_GAP_MS = 30 * 60 * 1000;
+const lastVersionAtByApp = new Map<string, number>();
+
+export function resetFolderVersionTimer(): void {
+  lastVersionAtByApp.clear();
+}
+
+export async function writeFolderBackup(
+  payload: object,
+  app?: string,
+): Promise<void> {
   const rec = await settingsDb.table("kv").get(HANDLE_KEY);
   if (!rec) throw new Error("NO_FOLDER");
   const dir = rec.handle;
@@ -145,17 +156,21 @@ export async function writeFolderBackup(payload: object): Promise<void> {
     throw new Error("PERMISSION");
   }
   cachedReady = true;
+  const appId =
+    app || (payload as { app?: string }).app || "center-free";
+  const prefix = getFolderBackupPrefix(appId);
   const text = JSON.stringify(payload);
   const now = new Date();
   const day = now.toISOString().slice(0, 10);
   const stamp = now.toISOString().replace(/[:.]/g, "-");
-  await writeVerified(dir, "center-backup-latest.json", text);
-  await writeVerified(dir, `center-backup-daily-${day}.json`, text);
-  await prune(dir, "center-backup-daily-", 30);
+  await writeVerified(dir, `${prefix}-latest.json`, text);
+  await writeVerified(dir, `${prefix}-daily-${day}.json`, text);
+  await prune(dir, `${prefix}-daily-`, 30);
+  const lastVersionAt = lastVersionAtByApp.get(appId) ?? 0;
   if (Date.now() - lastVersionAt > VERSION_GAP_MS) {
-    await writeVerified(dir, `center-backup-v-${stamp}.json`, text);
-    await prune(dir, "center-backup-v-", 20);
-    lastVersionAt = Date.now();
+    await writeVerified(dir, `${prefix}-v-${stamp}.json`, text);
+    await prune(dir, `${prefix}-v-`, 20);
+    lastVersionAtByApp.set(appId, Date.now());
   }
 }
 

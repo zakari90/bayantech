@@ -20,7 +20,7 @@ import { loginWithRole } from "@/freelib/actionsClient";
 import { cn } from "@/freelib/utils";
 import { Role, isDatabaseCreated } from "@/freelib/dexie/dbSchema";
 import { userActions } from "@/freelib/dexie/freedexieaction";
-import { seedCenterDemoData } from "@/freelib/seedDemoData";
+import { DEMO_ADMIN_USER, seedCenterDemoData } from "@/freelib/seedDemoData";
 import { Link } from "@/i18n/navigation";
 import {
   AlertCircle,
@@ -30,6 +30,7 @@ import {
   Eye,
   EyeOff,
   Info,
+  KeyRound,
   Loader2,
   Lock,
   Mail,
@@ -109,6 +110,25 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
       redirectAfterLogin();
     }
   }, [state, login, locale]);
+
+  const fillDemoCredentials = () => {
+    const form = formRef.current;
+    if (!form) return;
+    const emailInput = form.querySelector<HTMLInputElement>(
+      'input[name="email"]',
+    );
+    const passwordInput = form.querySelector<HTMLInputElement>(
+      'input[name="password"]',
+    );
+    if (emailInput) {
+      emailInput.value = DEMO_ADMIN_USER.email;
+      emailInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    if (passwordInput) {
+      passwordInput.value = DEMO_ADMIN_USER.password;
+      passwordInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  };
 
   const handleRegistrationSuccess = () => {
     setHasAdmin(true);
@@ -243,6 +263,39 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
                   </div>
                 ) : (
                   <>
+                    <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-xs space-y-1.5">
+                      <div className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
+                        <KeyRound className="h-3.5 w-3.5 shrink-0" />
+                        <span>{t("demoCredentialsTitle")}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground">
+                          {t("demoCredentialsEmail")}
+                        </span>
+                        <code className="font-mono font-semibold text-[11px]">
+                          {DEMO_ADMIN_USER.email}
+                        </code>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground">
+                          {t("demoCredentialsPassword")}
+                        </span>
+                        <code className="font-mono font-semibold text-[11px]">
+                          {DEMO_ADMIN_USER.password}
+                        </code>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={fillDemoCredentials}
+                        disabled={isFormBusy}
+                        className="w-full h-8 text-xs mt-1 border-amber-500/40 bg-background/60 hover:bg-amber-500/10 cursor-pointer"
+                      >
+                        {t("demoCredentialsFill")}
+                      </Button>
+                    </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="email" className="text-sm font-semibold">
                         {t("email.label")}

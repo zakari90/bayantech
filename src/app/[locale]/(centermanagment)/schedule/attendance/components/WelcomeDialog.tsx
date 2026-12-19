@@ -55,10 +55,13 @@ export function WelcomeDialog({
 
   return (
     <AlertDialog open={open}>
-      <AlertDialogContent dir={isRtl ? "rtl" : "ltr"} className="max-w-md">
-        <AlertDialogHeader>
-          <div className="flex items-center justify-center mb-4">
-            <div className="w-24 h-24 flex items-center justify-center">
+      <AlertDialogContent
+        dir={isRtl ? "rtl" : "ltr"}
+        className="max-w-md max-h-[90dvh] flex flex-col overflow-hidden p-4 sm:p-6 gap-3 sm:gap-4"
+      >
+        <AlertDialogHeader className="gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center justify-center mb-1 sm:mb-4">
+            <div className="w-14 h-14 sm:w-24 sm:h-24 flex items-center justify-center">
               <Lottie
                 animationData={starAnimation}
                 loop={true}
@@ -66,16 +69,16 @@ export function WelcomeDialog({
               />
             </div>
           </div>
-          <AlertDialogTitle className="text-2xl text-center font-black">
+          <AlertDialogTitle className="text-xl sm:text-2xl text-center font-black">
             {t("welcome_title")}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-center">
+          <AlertDialogDescription className="text-center text-xs sm:text-sm">
             {t("welcome_desc")}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <div className="py-6 space-y-4">
-          <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg flex items-start gap-3">
+        <div className="flex-1 min-h-0 overflow-y-auto py-2 sm:py-4 space-y-3 sm:space-y-4">
+          <div className="bg-slate-50 dark:bg-slate-900/50 p-3 sm:p-4 rounded-lg flex items-start gap-3">
             <div className="mt-0.5 text-indigo-600">
               <Users size={16} />
             </div>
@@ -127,19 +130,19 @@ export function WelcomeDialog({
           </div>
         </div>
 
-        <AlertDialogFooter className="flex flex-col gap-2 sm:flex-col">
-          <div className="flex flex-col sm:flex-row gap-2 w-full">
+        <AlertDialogFooter className="flex flex-col gap-2 sm:flex-col shrink-0">
+          <div className="flex flex-row gap-2 w-full">
             <AlertDialogCancel
               onClick={handleCancel}
               disabled={isSeedingDemo}
-              className="w-full sm:w-auto h-11 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-bold rounded-md transition-all"
+              className="flex-1 sm:flex-none sm:w-auto h-10 sm:h-11 mt-0 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-bold rounded-md transition-all"
             >
               {t("welcome_cancel_btn")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirm}
               disabled={isSeedingDemo}
-              className="w-full sm:flex-1 h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-md transition-all shadow-lg hover:shadow-indigo-500/25"
+              className="flex-1 h-10 sm:h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-md transition-all shadow-lg hover:shadow-indigo-500/25"
             >
               {t("welcome_confirm_btn")}
             </AlertDialogAction>

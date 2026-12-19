@@ -281,6 +281,20 @@ describe("folderBackup & folderBackupScheduler", () => {
     expect(diag.files.some((f) => f.name === "center-backup-latest.json")).toBe(true);
   });
 
+  it("uses distinct filenames for center and schedule backups in the same folder", async () => {
+    const dir = createMockDirectoryHandle("USB");
+    (window as any).showDirectoryPicker = vi.fn().mockResolvedValue(dir);
+    await chooseBackupFolder();
+
+    await writeFolderBackup({ app: "center-free", tables: {} }, "center-free");
+    await writeFolderBackup({ app: "center-schedule", tables: {} }, "center-schedule");
+
+    expect(dir._files.has("center-backup-latest.json")).toBe(true);
+    expect(dir._files.has("center-schedule-backup-latest.json")).toBe(true);
+    const scheduleLatest = dir._files.get("center-schedule-backup-latest.json");
+    expect(scheduleLatest && JSON.parse(scheduleLatest.text).app).toBe("center-schedule");
+  });
+
   it("writeFolderBackup rejects directly when permission is not granted", async () => {
     const dir = createMockDirectoryHandle("USB", { permission: "denied" });
     (window as any).showDirectoryPicker = vi.fn().mockResolvedValue(dir);

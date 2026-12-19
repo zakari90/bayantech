@@ -1,7 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Dexie from "dexie";
 import { log, registerDiag } from "@/freelib/diag";
-import { isScheduleDatabaseCreated } from "@/freelib/dexie/scheduleDb";
+import {
+  isScheduleDatabaseCreated,
+  isScheduleDbInitialized,
+} from "@/freelib/dexie/scheduleDb";
 import { buildBackup } from "./backupFormat";
 import { markBackupDone } from "./backupStatus";
 import {
@@ -10,6 +13,7 @@ import {
   syncAutoSaveFile,
 } from "./autoSaveFile";
 import {
+  getFolderBackupPrefix,
   getFolderState,
   isFolderReadyCached,
   listFolderFiles,
@@ -169,12 +173,18 @@ async function performSingleWrite(
           }
 
           log("FOLDER", "write start", { reason: currentReason });
+          const scheduleDbCreated =
+            isScheduleDbInitialized() && (await isScheduleDatabaseCreated());
           const payload = await buildBackup("center-free");
           let targetName: string | undefined;
 
           if (folder.state === "ready") {
-            await writeFolderBackup(payload);
-            targetName = "center-backup-latest.json";
+            await writeFolderBackup(payload, "center-free");
+            targetName = `${getFolderBackupPrefix("center-free")}-latest.json`;
+            if (scheduleDbCreated) {
+              const schedulePayload = await buildBackup("center-schedule");
+              await writeFolderBackup(schedulePayload, "center-schedule");
+            }
           }
 
           if (autoFile.state === "ready") {
@@ -184,10 +194,7 @@ async function performSingleWrite(
             }
           }
 
-          if (
-            scheduleAutoFile.state === "ready" &&
-            (await isScheduleDatabaseCreated())
-          ) {
+          if (scheduleAutoFile.state === "ready" && scheduleDbCreated) {
             await syncAutoSaveFile("center-schedule");
           }
 

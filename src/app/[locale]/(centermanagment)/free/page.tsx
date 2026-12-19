@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Lottie from "lottie-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -42,7 +42,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { hasCenterData, seedCenterDemoData } from "@/freelib/seedDemoData";
+import {
+  hasRealCenterData,
+  hasRealScheduleData,
+  seedCenterDemoData,
+} from "@/freelib/seedDemoData";
 import starAnimation from "../../../../../public/Star.json";
 
 export default function FreeVersionIntro() {
@@ -53,6 +57,23 @@ export default function FreeVersionIntro() {
   const tAdmin = useTranslations("AdminLayout");
   const [isSeedingDemo, setIsSeedingDemo] = useState(false);
   const [showOverwriteConfirm, setShowOverwriteConfirm] = useState(false);
+  // Default hidden until we know whether real data exists, so the demo
+  // button never flashes for users who already have real records.
+  const [canLoadDemo, setCanLoadDemo] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([hasRealCenterData(), hasRealScheduleData()])
+      .then(([hasCenter, hasSchedule]) => {
+        if (!cancelled) setCanLoadDemo(!(hasCenter || hasSchedule));
+      })
+      .catch(() => {
+        if (!cancelled) setCanLoadDemo(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const runDemoSeed = async () => {
     setIsSeedingDemo(true);
@@ -69,8 +90,11 @@ export default function FreeVersionIntro() {
 
   const handleTryDemo = async () => {
     try {
-      const exists = await hasCenterData();
-      if (exists) {
+      const [hasCenter, hasSchedule] = await Promise.all([
+        hasRealCenterData(),
+        hasRealScheduleData(),
+      ]);
+      if (hasCenter || hasSchedule) {
         setShowOverwriteConfirm(true);
         return;
       }
@@ -183,22 +207,24 @@ export default function FreeVersionIntro() {
                   </Button>
 
                   <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={isSeedingDemo}
-                      onClick={handleTryDemo}
-                      className="w-full h-11 rounded-xl gap-2 border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer font-semibold text-xs sm:text-sm"
-                    >
-                      {isSeedingDemo ? (
-                        <Loader2 size={16} className="animate-spin shrink-0" />
-                      ) : (
-                        <Sparkles size={16} className="text-amber-500 shrink-0" />
-                      )}
-                      <span className="truncate">
-                        {isSeedingDemo ? t("demoLoading") : t("demoBtn")}
-                      </span>
-                    </Button>
+                    {canLoadDemo && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={isSeedingDemo}
+                        onClick={handleTryDemo}
+                        className="w-full h-11 rounded-xl gap-2 border-amber-500/40 bg-amber-500/5 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 cursor-pointer font-semibold text-xs sm:text-sm"
+                      >
+                        {isSeedingDemo ? (
+                          <Loader2 size={16} className="animate-spin shrink-0" />
+                        ) : (
+                          <Sparkles size={16} className="text-amber-500 shrink-0" />
+                        )}
+                        <span className="truncate">
+                          {isSeedingDemo ? t("demoLoading") : t("demoBtn")}
+                        </span>
+                      </Button>
+                    )}
 
                     <Dialog>
                       <DialogTrigger asChild>

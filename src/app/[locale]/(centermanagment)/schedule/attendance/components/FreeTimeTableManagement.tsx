@@ -2,6 +2,16 @@
 "use client";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -281,12 +291,33 @@ export default function FreeTimetableManagement({
     }
   };
 
+  const [isDeletingAll, setIsDeletingAll] = useState(false);
+  const [showDeleteAllConfirm, setShowDeleteAllConfirm] = useState(false);
+
   const handleDeleteSchedule = async (scheduleId: string) => {
     try {
       await timeTableActions.delete(scheduleId);
       onScheduleChangeAction?.();
     } catch (err) {
       setError(t("errorDeleteSchedule"));
+    }
+  };
+
+  const handleDeleteAllSchedules = async () => {
+    if (isDeletingAll) return;
+    setIsDeletingAll(true);
+    setError("");
+    try {
+      const allSchedules = await timeTableActions.getAll();
+      for (const s of allSchedules) {
+        if (s.id) await timeTableActions.delete(s.id);
+      }
+      setShowDeleteAllConfirm(false);
+      onScheduleChangeAction?.();
+    } catch (err) {
+      setError(t("errorDeleteSchedule"));
+    } finally {
+      setIsDeletingAll(false);
     }
   };
 
@@ -414,6 +445,20 @@ export default function FreeTimetableManagement({
           <Button
             variant="outline"
             size="default"
+            onClick={() => setShowDeleteAllConfirm(true)}
+            disabled={effectiveReadOnly || schedule.length === 0 || isDeletingAll}
+            className="flex items-center gap-2 border-red-500/40 text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-950/30"
+          >
+            {isDeletingAll ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2 className="h-4 w-4" />
+            )}
+            {t("deleteAll")}
+          </Button>
+          <Button
+            variant="outline"
+            size="default"
             onClick={handleExportExcel}
             className="flex items-center gap-2"
           >
@@ -422,6 +467,40 @@ export default function FreeTimetableManagement({
           </Button>
         </div>
       </div>
+
+      <AlertDialog
+        open={showDeleteAllConfirm}
+        onOpenChange={(open) => {
+          if (!isDeletingAll) setShowDeleteAllConfirm(open);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("deleteAllTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("deleteAllDescription", { count: schedule.length })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeletingAll}>
+              {t("cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeletingAll}
+              onClick={(e) => {
+                e.preventDefault();
+                void handleDeleteAllSchedules();
+              }}
+              className="bg-red-600 text-white hover:bg-red-700"
+            >
+              {isDeletingAll && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              {t("deleteAll")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {error && (
         <Alert variant="destructive">
