@@ -20,7 +20,12 @@ import { loginWithRole } from "@/freelib/actionsClient";
 import { cn } from "@/freelib/utils";
 import { Role, isDatabaseCreated } from "@/freelib/dexie/dbSchema";
 import { userActions } from "@/freelib/dexie/freedexieaction";
-import { DEMO_ADMIN_USER, seedCenterDemoData } from "@/freelib/seedDemoData";
+import {
+  DEMO_ADMIN_USER,
+  hasRealCenterData,
+  hasRealScheduleData,
+  seedCenterDemoData,
+} from "@/freelib/seedDemoData";
 import { Link } from "@/i18n/navigation";
 import {
   AlertCircle,
@@ -68,29 +73,51 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
   const [hasAdmin, setHasAdmin] = useState<boolean | null>(null);
   const [checkingAdmin, setCheckingAdmin] = useState(true);
   const [isSeedingDemo, setIsSeedingDemo] = useState(false);
+  const [showDemoCredentials, setShowDemoCredentials] = useState(false);
 
-  // Check if admin exists on mount — only touch DB if it already exists
+  // Check if admin exists on mount — only touch DB if it already exists.
+  // Demo credentials are shown only when the demo admin exists and no real
+  // center/schedule data has been added.
   useEffect(() => {
+    let cancelled = false;
     setCheckingAdmin(true);
     isDatabaseCreated()
       .then(async (exists) => {
         if (!exists) {
           // DB doesn't exist yet — no admin for sure
-          setHasAdmin(false);
+          if (!cancelled) {
+            setHasAdmin(false);
+            setShowDemoCredentials(false);
+          }
           return;
         }
-        // DB exists, check for admin user
-        const users = await userActions.getAll();
+        // DB exists, check for admin user and real data
+        const [users, hasCenter, hasSchedule] = await Promise.all([
+          userActions.getAll(),
+          hasRealCenterData(),
+          hasRealScheduleData(),
+        ]);
+        if (cancelled) return;
         const hasAdminUser = users.some((u) => u.role === Role.ADMIN);
+        const hasDemoAdmin = users.some((u) => u.id === DEMO_ADMIN_USER.id);
         setHasAdmin(hasAdminUser);
+        setShowDemoCredentials(
+          hasDemoAdmin && !(hasCenter || hasSchedule),
+        );
       })
       .catch((error) => {
         console.error("Failed to check admin existence:", error);
-        setHasAdmin(null);
+        if (!cancelled) {
+          setHasAdmin(null);
+          setShowDemoCredentials(false);
+        }
       })
       .finally(() => {
-        setCheckingAdmin(false);
+        if (!cancelled) setCheckingAdmin(false);
       });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const errorState = isErrorState(state) ? state : null;
@@ -263,6 +290,7 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
                   </div>
                 ) : (
                   <>
+                    {showDemoCredentials && (
                     <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-xs space-y-1.5">
                       <div className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
                         <KeyRound className="h-3.5 w-3.5 shrink-0" />
@@ -295,6 +323,7 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
                         {t("demoCredentialsFill")}
                       </Button>
                     </div>
+                    )}
 
                     <div className="space-y-2">
                       <Label htmlFor="email" className="text-sm font-semibold">
