@@ -77,6 +77,38 @@ export function getPaymentPeriod(
 }
 
 /**
+ * Determines whether a receipt date belongs to the given payment period.
+ *
+ * For same-month periods (startDay < endDay) every receipt in that calendar
+ * month counts, even if paid after the configured end day. Otherwise a late
+ * payment would never mark the period as paid.
+ * For cross-month periods the receipt must fall within [start, end].
+ */
+export function isReceiptInPeriod(
+  receiptDate: Date,
+  period: PaymentPeriod,
+): boolean {
+  if (Number.isNaN(receiptDate.getTime())) return false;
+
+  const sameMonthPeriod =
+    period.start.getFullYear() === period.end.getFullYear() &&
+    period.start.getMonth() === period.end.getMonth();
+
+  if (sameMonthPeriod) {
+    return (
+      receiptDate.getFullYear() === period.start.getFullYear() &&
+      receiptDate.getMonth() === period.start.getMonth()
+    );
+  }
+
+  return (
+    (isAfter(receiptDate, period.start) ||
+      isSameDay(receiptDate, period.start)) &&
+    (isBefore(receiptDate, period.end) || isSameDay(receiptDate, period.end))
+  );
+}
+
+/**
  * Checks if an entity has paid for the current period.
  *
  * @param receipts List of receipts to check
@@ -93,14 +125,13 @@ export function checkPaymentStatus(
 ): PaymentStatus {
   const period = getPaymentPeriod(paymentStartDay, paymentEndDay);
 
-  const relevantReceipts = receipts.filter((receipt) => {
-    const receiptDate = new Date(receipt.date || receipt.createdAt);
-    return (
-      (isAfter(receiptDate, period.start) ||
-        isSameDay(receiptDate, period.start)) &&
-      (isBefore(receiptDate, period.end) || isSameDay(receiptDate, period.end))
-    );
-  });
+  const activeReceipts = receipts.filter(
+    (receipt) => !receipt?.deletedAt && !receipt?.voidedAt,
+  );
+
+  const relevantReceipts = activeReceipts.filter((receipt) =>
+    isReceiptInPeriod(new Date(receipt.date || receipt.createdAt), period),
+  );
 
   const amountPaid = relevantReceipts.reduce(
     (sum, r) => sum + Number(r.amount),
@@ -173,14 +204,13 @@ export function getStudentPaymentStatusForPeriod(
   period: PaymentPeriod,
   targetAmount?: number,
 ): PaymentStatus {
-  const relevantReceipts = receipts.filter((receipt) => {
-    const receiptDate = new Date(receipt.date || receipt.createdAt);
-    return (
-      (isAfter(receiptDate, period.start) ||
-        isSameDay(receiptDate, period.start)) &&
-      (isBefore(receiptDate, period.end) || isSameDay(receiptDate, period.end))
-    );
-  });
+  const activeReceipts = receipts.filter(
+    (receipt) => !receipt?.deletedAt && !receipt?.voidedAt,
+  );
+
+  const relevantReceipts = activeReceipts.filter((receipt) =>
+    isReceiptInPeriod(new Date(receipt.date || receipt.createdAt), period),
+  );
 
   const amountPaid = relevantReceipts.reduce(
     (sum, r) => sum + Number(r.amount),

@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 
 import { StatCard } from "@/components/ui/stat-card";
 import { useAuth } from "@/freelib/context/freeauthContext";
+import { ReceiptType } from "@/freelib/dexie/dbSchema";
 import {
   centerActions,
   receiptActions,
@@ -160,7 +161,9 @@ export default function TeachersTable() {
         }, 0);
 
         const teacherReceipts = allReceipts.filter(
-          (r) => r.teacherId === teacher.id,
+          (r) =>
+            r.teacherId === teacher.id &&
+            r.type === ReceiptType.TEACHER_PAYMENT,
         );
 
         const paymentStatus = checkPaymentStatus(

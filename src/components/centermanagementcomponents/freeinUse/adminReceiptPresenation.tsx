@@ -35,6 +35,7 @@ import {
   studentSubjectActions,
   subjectActions,
   centerActions,
+  teacherSubjectActions,
 } from "@/freelib/dexie/freedexieaction";
 import { checkPaymentStatus } from "@/freelib/payment-utils";
 import { PaymentStatusBadge } from "@/components/centermanagementcomponents/freeinUse/payment-status-badge";
@@ -113,6 +114,7 @@ export default function AdminReceiptsTable() {
         allStudentSubjects,
         allSubjects,
         allCenters,
+        allTeacherSubjects,
       ] = await Promise.all([
         receiptActions.getAll(),
         studentActions.getAll(),
@@ -121,6 +123,7 @@ export default function AdminReceiptsTable() {
         studentSubjectActions.getAll(),
         subjectActions.getAll(),
         centerActions.getAll(),
+        teacherSubjectActions.getAll(),
       ]);
 
       const filteredStudents = allStudents;
@@ -184,6 +187,7 @@ export default function AdminReceiptsTable() {
         studentSubjects: filteredStudentSubjects,
         subjects: filteredSubjects,
         centers: filteredCenters,
+        teacherSubjects: allTeacherSubjects,
       };
     } catch (err) {
       console.error("Error fetching data from local DB:", err);
@@ -197,6 +201,7 @@ export default function AdminReceiptsTable() {
   const studentSubjects = queryData?.studentSubjects || [];
   const subjects = queryData?.subjects || [];
   const centers = queryData?.centers || [];
+  const teacherSubjects = queryData?.teacherSubjects || [];
   const isLoading = queryData === undefined;
   const [error, setError] = useState("");
 
@@ -342,11 +347,27 @@ export default function AdminReceiptsTable() {
           (r) => r.teacherId === teacher.id && r.type === "TEACHER_PAYMENT",
         );
 
+        // Expected payout for this teacher (percentage of subject price per enrolled student)
+        const expectedEarnings = teacherSubjects
+          .filter((ts) => ts.teacherId === teacher.id)
+          .reduce((sum, ts) => {
+            const subject = subjects.find((s) => s.id === ts.subjectId);
+            if (!subject || !ts.percentage) return sum;
+            const enrolledCount = studentSubjects.filter(
+              (ss) =>
+                ss.subjectId === ts.subjectId && ss.teacherId === teacher.id,
+            ).length;
+            return (
+              sum +
+              ((subject.price * ts.percentage) / 100) * enrolledCount
+            );
+          }, 0);
+
         const paymentStatus = checkPaymentStatus(
           teacherReceipts,
           center?.paymentStartDay || 1,
           center?.paymentEndDay || 30,
-          0.01, // Simple heuristic
+          expectedEarnings > 0 ? expectedEarnings : undefined,
         );
 
         return {
@@ -357,7 +378,14 @@ export default function AdminReceiptsTable() {
         };
       })
       .sort((a: any, b: any) => b.totalEarned - a.totalEarned);
-  }, [receipts, teachers, centers]);
+  }, [
+    receipts,
+    teachers,
+    centers,
+    teacherSubjects,
+    subjects,
+    studentSubjects,
+  ]);
 
   const totalPagesTeachers = Math.ceil(
     teacherSummaryList.length / ITEMS_PER_PAGE,

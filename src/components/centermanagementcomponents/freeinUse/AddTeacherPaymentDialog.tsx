@@ -36,6 +36,10 @@ import {
 } from "@/freelib/dexie/freedexieaction";
 import { generateObjectId } from "@/freelib/utils/generateObjectId";
 import {
+  getLocalTodayISO,
+  parseLocalDateToTimestamp,
+} from "@/freelib/utils/localDate";
+import {
   AlertCircle,
   BookOpen,
   CheckCircle2,
@@ -146,7 +150,7 @@ export default function AddTeacherPaymentDialog({
     teacherId: "",
     paymentMethod: "BANK_TRANSFER",
     description: "",
-    date: new Date().toISOString().split("T")[0],
+    date: getLocalTodayISO(),
     selectedSubjects: [] as string[],
   });
 
@@ -156,7 +160,7 @@ export default function AddTeacherPaymentDialog({
         teacherId: "",
         paymentMethod: "BANK_TRANSFER",
         description: "",
-        date: new Date().toISOString().split("T")[0],
+        date: getLocalTodayISO(),
         selectedSubjects: [],
       });
       setPaymentData(null);
@@ -357,7 +361,7 @@ export default function AddTeacherPaymentDialog({
       const now = Date.now();
       const receiptId = generateObjectId();
       const receiptDate = formData.date
-        ? new Date(formData.date).getTime()
+        ? parseLocalDateToTimestamp(formData.date, now)
         : now;
 
       const newReceipt = {

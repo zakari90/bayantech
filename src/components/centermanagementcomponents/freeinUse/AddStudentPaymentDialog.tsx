@@ -41,6 +41,10 @@ import {
 import { checkPaymentStatus, PaymentStatus } from "@/freelib/payment-utils";
 import { generateObjectId } from "@/freelib/utils/generateObjectId";
 import {
+  getLocalTodayISO,
+  parseLocalDateToTimestamp,
+} from "@/freelib/utils/localDate";
+import {
   AlertCircle,
   BookOpen,
   CheckCircle2,
@@ -146,7 +150,7 @@ export default function AddStudentPaymentDialog({
   const [formData, setFormData] = useState<FormData>({
     paymentMethod: "CASH",
     description: "",
-    date: new Date().toISOString().split("T")[0],
+    date: getLocalTodayISO(),
     selectedSubjects: [],
   });
 
@@ -159,7 +163,7 @@ export default function AddStudentPaymentDialog({
       setFormData({
         paymentMethod: "CASH",
         description: "",
-        date: new Date().toISOString().split("T")[0],
+        date: getLocalTodayISO(),
         selectedSubjects: [],
       });
     }
@@ -374,7 +378,7 @@ export default function AddStudentPaymentDialog({
         const now = Date.now();
         const receiptId = generateObjectId();
         const receiptDate = formData.date
-          ? new Date(formData.date).getTime()
+          ? parseLocalDateToTimestamp(formData.date, now)
           : now;
         const newReceipt = {
           id: receiptId,

@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { EntitySyncControls } from "@/components/centermanagementcomponents/EntitySyncControls";
 import { StatCard } from "@/components/ui/stat-card";
 import { useAuth } from "@/context/authContext";
+import { ReceiptType } from "@/lib/dexie/dbSchema";
 import {
   centerActions,
   receiptActions,
@@ -168,7 +169,10 @@ export default function TeachersTable() {
         }, 0);
 
         const teacherReceipts = allReceipts.filter(
-          (r) => r.teacherId === teacher.id && r.status !== "0",
+          (r) =>
+            r.teacherId === teacher.id &&
+            r.type === ReceiptType.TEACHER_PAYMENT &&
+            r.status !== "0",
         );
 
         const paymentStatus = checkPaymentStatus(
